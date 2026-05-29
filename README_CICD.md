@@ -247,15 +247,14 @@ npx prettier --write .      # Auto-format code
 
 Without these, AWS steps will be skipped (won't block builds).
 
-### AWS Setup (Optional)
+### Deployment (Optional for MVP)
 
-For production staging deployment:
-- Create ECR repository
-- Create ECS cluster and service
-- Set up RDS, MongoDB, Redis
-- Create IAM user for GitHub
+For MVP phase, focus on local development and testing. Deployment options:
+- **Railway/Render**: $5-20/month, recommended
+- **AWS**: $60+/month, for production
+- **Heroku**: Free tier deprecated
 
-See [AWS_SETUP_GUIDE.md](AWS_SETUP_GUIDE.md) for details.
+Choose when ready to deploy - not needed for MVP.
 
 ---
 
@@ -292,8 +291,8 @@ npm run typecheck
 
 ### Still Stuck?
 - Check GitHub Actions logs (click workflow details)
-- See [.github/CI_CD_DOCUMENTATION.md](.github/CI_CD_DOCUMENTATION.md)
-- Ask in team Slack
+- Check [CICD_SETUP_CHECKLIST.md](CICD_SETUP_CHECKLIST.md) for setup help
+- Ask in team Slack or contact DevOps team
 
 ---
 
