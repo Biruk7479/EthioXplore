@@ -1,4 +1,4 @@
-git add .# 🚀 EthioXplore CI/CD Pipeline
+# 🚀 EthioXplore CI/CD Pipeline
 
 GitHub Actions CI/CD pipeline for the EthioXplore project - enabling automated testing, building, and deployment.
 
