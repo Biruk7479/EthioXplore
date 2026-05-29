@@ -101,16 +101,14 @@ Only required if you want to enable AWS deployment:
 
 **Note**: Without these secrets, deploy.yml will fail at AWS steps (but won't block other workflows)
 
-### Step 4: AWS Setup (Optional, ~1-2 hours)
+### Step 4: Deployment Setup (Optional, for later)
 
-For deployment to AWS staging environment:
+For MVP, focus on local development and testing. Deployment options:
+- **Railway/Render** (recommended for MVP): Simple, $5-20/month
+- **AWS** (for production): More complex, $60+/month
+- **Heroku** (legacy option): Free tier deprecated
 
-- [ ] Follow [AWS_SETUP_GUIDE.md](AWS_SETUP_GUIDE.md)
-- [ ] Create ECR repository
-- [ ] Create ECS cluster and service
-- [ ] Set up RDS PostgreSQL, MongoDB Atlas, ElastiCache Redis
-- [ ] Create IAM user for GitHub Actions
-- [ ] Add AWS secrets to GitHub
+Deploy when ready - not needed for MVP phase.
 
 ---
 
@@ -256,9 +254,10 @@ npm run typecheck
 
 ## 📚 Documentation
 
-- **Full Details**: See [.github/CI_CD_DOCUMENTATION.md](.github/CI_CD_DOCUMENTATION.md)
-- **AWS Setup**: See [AWS_SETUP_GUIDE.md](AWS_SETUP_GUIDE.md)
+- **CI/CD Guide**: See [README_CICD.md](README_CICD.md)
 - **Workflow Files**: See [.github/workflows/](.github/workflows/)
+- **Backend Setup**: See [backend/README.md](backend/README.md)
+- **Frontend Setup**: See [frontend/README.md](frontend/README.md)
 
 ---
 

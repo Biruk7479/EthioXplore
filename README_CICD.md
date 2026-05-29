@@ -1,13 +1,12 @@
-# 🚀 EthioXplore CI/CD Pipeline
+git add .# 🚀 EthioXplore CI/CD Pipeline
 
 GitHub Actions CI/CD pipeline for the EthioXplore project - enabling automated testing, building, and deployment.
 
 ## 📋 Quick Links
 
 - **[Setup Checklist](CICD_SETUP_CHECKLIST.md)** - Get started in 1-3 hours
-- **[Full Documentation](.github/CI_CD_DOCUMENTATION.md)** - Complete reference guide
-- **[AWS Setup Guide](AWS_SETUP_GUIDE.md)** - Deploy to AWS staging
-- **[Setup Summary](CICD_SETUP_SUMMARY.md)** - Overview of what's included
+- **[Backend Setup](backend/README.md)** - Node.js + Express
+- **[Frontend Setup](frontend/README.md)** - React Native mobile app
 
 ---
 
@@ -263,11 +262,11 @@ See [AWS_SETUP_GUIDE.md](AWS_SETUP_GUIDE.md) for details.
 ## 📚 Documentation
 
 | Document | Purpose |
-|----------|---------|
+|----------|---------||
 | [CICD_SETUP_CHECKLIST.md](CICD_SETUP_CHECKLIST.md) | Step-by-step setup guide |
-| [.github/CI_CD_DOCUMENTATION.md](.github/CI_CD_DOCUMENTATION.md) | Complete reference |
-| [AWS_SETUP_GUIDE.md](AWS_SETUP_GUIDE.md) | AWS configuration |
-| [.github/workflows/](./github/workflows/) | Workflow definitions |
+| [backend/README.md](backend/README.md) | Backend development guide |
+| [frontend/README.md](frontend/README.md) | Frontend development guide |
+| [.github/workflows/](.github/workflows/) | Workflow definitions |
 
 ---
 
@@ -407,9 +406,10 @@ Results shown on GitHub
 
 ## 📞 Support
 
-- **Issues?** Check [.github/CI_CD_DOCUMENTATION.md](.github/CI_CD_DOCUMENTATION.md)
-- **AWS problems?** See [AWS_SETUP_GUIDE.md](AWS_SETUP_GUIDE.md)
-- **Need help?** Contact DevOps team or check GitHub Actions logs
+- **Setup help?** Check [CICD_SETUP_CHECKLIST.md](CICD_SETUP_CHECKLIST.md)
+- **Backend issues?** See [backend/README.md](backend/README.md)
+- **Frontend issues?** See [frontend/README.md](frontend/README.md)
+- **Need help?** Check GitHub Actions logs or contact DevOps team
 
 ---
 
@@ -429,4 +429,4 @@ Results shown on GitHub
 **Status**: Ready to use  
 **Last Updated**: May 25, 2026  
 **Maintained by**: DevOps Team  
-**Questions?** See [.github/CI_CD_DOCUMENTATION.md](.github/CI_CD_DOCUMENTATION.md)
+**Next Steps?** See [CICD_SETUP_CHECKLIST.md](CICD_SETUP_CHECKLIST.md)
