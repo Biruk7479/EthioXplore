@@ -14,13 +14,16 @@ Node.js + Express server for the EthioXplore travel app.
 ## Setup
 
 ### Install Dependencies
+
 ```bash
 cd backend
 npm install
 ```
 
 ### Environment Variables
+
 Create `.env` file:
+
 ```
 NODE_ENV=development
 PORT=3000
@@ -28,16 +31,19 @@ DATABASE_URL=postgresql://user:password@localhost:5432/ethioxplore
 ```
 
 ### Run Development Server
+
 ```bash
 npm run dev
 ```
 
 ### Run Tests
+
 ```bash
 npm test
 ```
 
 ### Run Linting
+
 ```bash
 npm run lint
 npm run format
@@ -72,6 +78,7 @@ See API documentation in `/docs/api.md` (when available).
 ## CI/CD
 
 Workflows run automatically on PR/push:
+
 - ✅ Unit tests
 - ✅ Linting & type checks
 - ✅ Code coverage
