@@ -70,6 +70,9 @@ web_modules/
 .env.*
 !.env.example
 
+# Local JSON data stores (password hashes, saved trips)
+backend/data/
+
 # OS files
 .DS_Store
 

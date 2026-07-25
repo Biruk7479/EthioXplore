@@ -39,6 +39,7 @@ export const env = {
   authJwtSecret: authJwtSecret ?? "dev-only-change-this-secret",
   authAccessTokenTtlSeconds: toPositiveInteger(process.env.AUTH_ACCESS_TOKEN_TTL_SECONDS, 60 * 60),
   authDataFile: optionalValue(process.env.AUTH_DATA_FILE) ?? path.join(process.cwd(), "data", "users.json"),
+  tripDataFile: optionalValue(process.env.TRIP_DATA_FILE) ?? path.join(process.cwd(), "data", "trips.json"),
   superAdminName: optionalValue(process.env.SUPER_ADMIN_NAME) ?? "Super Admin",
   superAdminEmail,
   superAdminPassword

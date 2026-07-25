@@ -1,0 +1,852 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>EthioXplore — Trip API Test Page</title>
+    <style>
+      :root {
+        --bg: #0f1115;
+        --panel: #181b22;
+        --panel-2: #1f232c;
+        --line: #2a2f3a;
+        --text: #e7e9ee;
+        --muted: #9aa3b2;
+        --accent: #e0a458;
+        --accent-2: #4f9d69;
+        --danger: #d16c6c;
+        --radius: 10px;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+      }
+      header {
+        padding: 18px 22px;
+        border-bottom: 1px solid var(--line);
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        flex-wrap: wrap;
+      }
+      header h1 {
+        font-size: 18px;
+        margin: 0;
+        letter-spacing: 0.3px;
+      }
+      header h1 span {
+        color: var(--accent);
+      }
+      .status {
+        margin-left: auto;
+        font-size: 13px;
+        color: var(--muted);
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        flex-wrap: wrap;
+      }
+      .dot {
+        display: inline-block;
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--muted);
+        margin-right: 6px;
+        vertical-align: middle;
+      }
+      .dot.ok {
+        background: var(--accent-2);
+      }
+      .dot.down {
+        background: var(--danger);
+      }
+      .wrap {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 22px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+      }
+      @media (max-width: 900px) {
+        .wrap {
+          grid-template-columns: 1fr;
+        }
+      }
+      .card {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 18px;
+      }
+      .card h2 {
+        margin: 0 0 4px;
+        font-size: 15px;
+      }
+      .card p.hint {
+        margin: 0 0 14px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .step {
+        display: inline-block;
+        width: 22px;
+        height: 22px;
+        line-height: 22px;
+        text-align: center;
+        border-radius: 50%;
+        background: var(--panel-2);
+        border: 1px solid var(--line);
+        color: var(--accent);
+        font-size: 12px;
+        font-weight: 700;
+        margin-right: 8px;
+      }
+      label {
+        display: block;
+        font-size: 12px;
+        color: var(--muted);
+        margin: 10px 0 4px;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+      }
+      input,
+      select {
+        width: 100%;
+        padding: 9px 11px;
+        background: var(--panel-2);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        color: var(--text);
+        font: inherit;
+      }
+      .row {
+        display: flex;
+        gap: 10px;
+      }
+      .row > * {
+        flex: 1;
+      }
+      button {
+        margin-top: 14px;
+        padding: 10px 14px;
+        border: 0;
+        border-radius: 8px;
+        background: var(--accent);
+        color: #201a10;
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button.ghost {
+        background: var(--panel-2);
+        color: var(--text);
+        border: 1px solid var(--line);
+      }
+      button.small {
+        margin-top: 0;
+        padding: 5px 10px;
+        font-size: 12px;
+      }
+      button:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+      .msg {
+        margin-top: 12px;
+        font-size: 13px;
+        min-height: 18px;
+      }
+      .msg.err {
+        color: var(--danger);
+      }
+      .msg.ok {
+        color: var(--accent-2);
+      }
+      .token {
+        font-family: ui-monospace, Menlo, monospace;
+        font-size: 11px;
+        color: var(--muted);
+        word-break: break-all;
+        margin-top: 10px;
+        padding: 8px;
+        background: var(--panel-2);
+        border-radius: 6px;
+        border: 1px solid var(--line);
+      }
+      .full {
+        grid-column: 1 / -1;
+      }
+      .day {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        margin-bottom: 10px;
+        overflow: hidden;
+      }
+      .day-head {
+        background: var(--panel-2);
+        padding: 9px 12px;
+        font-weight: 600;
+        font-size: 14px;
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .day-head small {
+        color: var(--muted);
+        font-weight: 400;
+      }
+      .transfer {
+        padding: 8px 12px;
+        font-size: 12px;
+        color: var(--accent);
+        background: rgba(224, 164, 88, 0.07);
+        border-bottom: 1px solid var(--line);
+      }
+      .act {
+        display: flex;
+        gap: 12px;
+        padding: 9px 12px;
+        border-top: 1px solid var(--line);
+        align-items: baseline;
+      }
+      .act:first-child {
+        border-top: 0;
+      }
+      .act .time {
+        color: var(--accent);
+        font-variant-numeric: tabular-nums;
+        min-width: 46px;
+        font-size: 13px;
+      }
+      .act .body {
+        flex: 1;
+      }
+      .act .t {
+        font-weight: 600;
+        font-size: 14px;
+      }
+      .act .d {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .act .cost {
+        color: var(--muted);
+        font-size: 12px;
+        white-space: nowrap;
+      }
+      .act.done {
+        opacity: 0.5;
+      }
+      .act.done .t {
+        text-decoration: line-through;
+      }
+      .act.current {
+        background: rgba(79, 157, 105, 0.09);
+      }
+      .badge {
+        display: inline-block;
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        padding: 2px 7px;
+        border-radius: 20px;
+        border: 1px solid var(--line);
+        color: var(--muted);
+        margin-left: 8px;
+      }
+      .badge.current {
+        color: var(--accent-2);
+        border-color: var(--accent-2);
+      }
+      .badge.done {
+        color: var(--muted);
+      }
+      .notes {
+        margin: 14px 0 0;
+        padding: 12px;
+        background: var(--panel-2);
+        border-radius: 8px;
+        border: 1px solid var(--line);
+      }
+      .notes li {
+        font-size: 12px;
+        color: var(--muted);
+        margin-bottom: 6px;
+      }
+      .cost-summary {
+        display: flex;
+        gap: 18px;
+        flex-wrap: wrap;
+        margin: 12px 0;
+        font-size: 13px;
+      }
+      .cost-summary b {
+        color: var(--accent);
+      }
+      .trip-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 9px 0;
+        border-top: 1px solid var(--line);
+        font-size: 13px;
+      }
+      .trip-item:first-child {
+        border-top: 0;
+      }
+      .trip-item .grow {
+        flex: 1;
+      }
+      .pill {
+        font-size: 10px;
+        text-transform: uppercase;
+        padding: 2px 8px;
+        border-radius: 20px;
+        border: 1px solid var(--line);
+        color: var(--muted);
+      }
+      .pill.active {
+        color: var(--accent-2);
+        border-color: var(--accent-2);
+      }
+      .pill.saved {
+        color: var(--accent);
+        border-color: var(--accent);
+      }
+      .empty {
+        color: var(--muted);
+        font-size: 13px;
+        font-style: italic;
+      }
+      .group-title {
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: var(--muted);
+        margin: 14px 0 4px;
+      }
+      details.log {
+        grid-column: 1 / -1;
+      }
+      details.log summary {
+        cursor: pointer;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      pre {
+        background: #0b0d11;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 12px;
+        overflow: auto;
+        font-size: 11px;
+        max-height: 320px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Ethio<span>Xplore</span> · Trip API Test Page</h1>
+      <div class="status">
+        <span><span id="serverDot" class="dot"></span><span id="serverText">checking server…</span></span>
+        <span><span id="authDot" class="dot"></span><span id="authText">signed out</span></span>
+        <label style="margin: 0; text-transform: none">
+          API:
+          <input
+            id="apiBase"
+            value="http://localhost:3000/api/v1"
+            style="width: 260px; display: inline-block; padding: 4px 8px"
+          />
+        </label>
+      </div>
+    </header>
+
+    <div class="wrap">
+      <!-- 1. AUTH -->
+      <section class="card">
+        <h2><span class="step">1</span>Account</h2>
+        <p class="hint">Sign up to get a token. Every trip call below sends it automatically.</p>
+        <div class="row">
+          <div>
+            <label>Name</label>
+            <input id="name" value="Test User" />
+          </div>
+          <div>
+            <label>Email</label>
+            <input id="email" value="" placeholder="auto-generated" />
+          </div>
+        </div>
+        <label>Password</label>
+        <input id="password" value="SecurePass123" />
+        <div class="row">
+          <button id="signupBtn">Sign up</button>
+          <button id="loginBtn" class="ghost">Log in</button>
+          <button id="logoutBtn" class="ghost">Log out</button>
+        </div>
+        <div id="authMsg" class="msg"></div>
+        <div id="tokenBox" class="token" style="display: none"></div>
+      </section>
+
+      <!-- 2. PLAN -->
+      <section class="card">
+        <h2><span class="step">2</span>Plan a trip</h2>
+        <p class="hint">The rule-based engine builds a day-by-day itinerary. No AI, no cost.</p>
+        <div class="row">
+          <div>
+            <label>Duration (days)</label>
+            <input id="duration" type="number" value="6" min="1" max="30" />
+          </div>
+          <div>
+            <label>Budget (USD)</label>
+            <input id="budget" type="number" value="1400" min="1" />
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label>Pace</label>
+            <select id="pace">
+              <option value="relaxed">Relaxed</option>
+              <option value="balanced" selected>Balanced</option>
+              <option value="packed">Packed</option>
+            </select>
+          </div>
+          <div>
+            <label>Start date (optional)</label>
+            <input id="startDate" type="date" value="2026-10-05" />
+          </div>
+        </div>
+        <label>Interests (comma separated)</label>
+        <input id="interests" value="history, coffee" />
+        <label>Destinations (optional, e.g. harar, lalibela, gondar)</label>
+        <input id="destinations" value="harar" />
+        <div class="row">
+          <button id="planBtn">Generate itinerary</button>
+          <button id="saveBtn" class="ghost" disabled>Save this trip</button>
+        </div>
+        <div id="planMsg" class="msg"></div>
+      </section>
+
+      <!-- ITINERARY -->
+      <section class="card full" id="itineraryCard" style="display: none">
+        <h2 id="itinTitle">Itinerary</h2>
+        <div class="cost-summary" id="costSummary"></div>
+        <div id="itinDays"></div>
+        <ul class="notes" id="itinNotes"></ul>
+      </section>
+
+      <!-- 3. MY TRIPS -->
+      <section class="card full">
+        <h2><span class="step">3</span>My trips &amp; live mode</h2>
+        <p class="hint">
+          Saved trips are stored per account. Start one to enter live mode, then check in to
+          activities and watch the timeline update.
+        </p>
+        <button id="refreshTripsBtn" class="ghost small">Refresh</button>
+        <div id="tripsList" style="margin-top: 10px"></div>
+      </section>
+
+      <!-- TIMELINE -->
+      <section class="card full" id="timelineCard" style="display: none">
+        <h2 id="timelineTitle">Live timeline</h2>
+        <div class="cost-summary" id="timelineMeta"></div>
+        <div id="timelineDays"></div>
+      </section>
+
+      <details class="log">
+        <summary>Raw request log (last response)</summary>
+        <pre id="log">—</pre>
+      </details>
+    </div>
+
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const state = { token: null, itinerary: null, activeTripId: null };
+
+      const api = () => $("apiBase").value.replace(/\/+$/, "");
+
+      function setAuth(token, email) {
+        state.token = token;
+        if (token) {
+          $("authDot").className = "dot ok";
+          $("authText").textContent = "signed in" + (email ? " · " + email : "");
+          $("tokenBox").style.display = "block";
+          $("tokenBox").textContent = "Bearer " + token;
+          $("saveBtn").disabled = !state.itinerary;
+        } else {
+          $("authDot").className = "dot";
+          $("authText").textContent = "signed out";
+          $("tokenBox").style.display = "none";
+          $("saveBtn").disabled = true;
+          $("tripsList").innerHTML = "";
+          $("timelineCard").style.display = "none";
+        }
+      }
+
+      async function call(method, path, body) {
+        const headers = { "Content-Type": "application/json" };
+        if (state.token) headers.Authorization = "Bearer " + state.token;
+        const res = await fetch(api() + path, {
+          method,
+          headers,
+          body: body !== undefined ? JSON.stringify(body) : undefined
+        });
+        const text = await res.text();
+        let data = null;
+        try {
+          data = text ? JSON.parse(text) : null;
+        } catch {
+          data = text;
+        }
+        $("log").textContent =
+          method + " " + path + "  →  " + res.status + "\n\n" + JSON.stringify(data, null, 2);
+        if (!res.ok) {
+          // A stale saved token (server restarted with a new secret) rejects here — drop it so
+          // the UI stops claiming you're signed in.
+          if (res.status === 401 && state.token && path !== "/auth/login") {
+            setAuth(null);
+            clearSession();
+            msg("authMsg", "Your session expired — please sign up or log in again.", "err");
+          }
+          const message = (data && data.message) || res.status + " " + res.statusText;
+          throw new Error(message);
+        }
+        return data;
+      }
+
+      function msg(el, text, kind) {
+        $(el).textContent = text;
+        $(el).className = "msg " + (kind || "");
+      }
+
+      // ---- server health ----
+      async function ping() {
+        try {
+          const res = await fetch(api() + "/health");
+          if (!res.ok) throw new Error();
+          $("serverDot").className = "dot ok";
+          $("serverText").textContent = "server up";
+        } catch {
+          $("serverDot").className = "dot down";
+          $("serverText").textContent = "server down — run: npm run dev";
+        }
+      }
+
+      // ---- auth ----
+      const STORE_KEY = "ethioxplore_test_auth";
+
+      function randomEmail() {
+        return "test-" + Math.random().toString(36).slice(2, 8) + "@example.com";
+      }
+
+      function saveSession(token, email) {
+        try {
+          localStorage.setItem(STORE_KEY, JSON.stringify({ token, email }));
+        } catch {
+          /* private mode / file:// with storage disabled — session just won't persist */
+        }
+      }
+
+      function clearSession() {
+        try {
+          localStorage.removeItem(STORE_KEY);
+        } catch {
+          /* ignore */
+        }
+      }
+
+      function restoreSession() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
+          if (saved && saved.token) {
+            if (saved.email) $("email").value = saved.email;
+            setAuth(saved.token, saved.email);
+            msg("authMsg", "Restored session for " + saved.email + " — click a trip below or plan a new one.", "ok");
+            loadTrips();
+          }
+        } catch {
+          /* ignore */
+        }
+      }
+
+      $("signupBtn").onclick = async () => {
+        try {
+          // Auto-fill a fresh email if blank, and keep it in the field so you can log back in.
+          if (!$("email").value.trim()) $("email").value = randomEmail();
+          const email = $("email").value.trim();
+          const data = await call("POST", "/auth/signup", {
+            name: $("name").value,
+            email,
+            password: $("password").value
+          });
+          setAuth(data.accessToken, data.user.email);
+          saveSession(data.accessToken, data.user.email);
+          msg("authMsg", "Signed up as " + data.user.email + " — you're logged in. (Same email + password to log in again.)", "ok");
+          loadTrips();
+        } catch (e) {
+          // 409 = email already registered: that account exists, so just log into it.
+          if (/already exists/i.test(e.message)) {
+            msg("authMsg", "That email is already registered — click Log in instead.", "err");
+          } else {
+            msg("authMsg", e.message, "err");
+          }
+        }
+      };
+
+      $("loginBtn").onclick = async () => {
+        const email = $("email").value.trim();
+        if (!email) {
+          return msg("authMsg", "Enter the email you signed up with (or click Sign up for a new account).", "err");
+        }
+        try {
+          const data = await call("POST", "/auth/login", {
+            email,
+            password: $("password").value
+          });
+          setAuth(data.accessToken, data.user.email);
+          saveSession(data.accessToken, data.user.email);
+          msg("authMsg", "Logged in as " + data.user.email, "ok");
+          loadTrips();
+        } catch (e) {
+          msg("authMsg", e.message + " — check the email and password match your sign up.", "err");
+        }
+      };
+
+      $("logoutBtn").onclick = () => {
+        setAuth(null);
+        clearSession();
+        msg("authMsg", "Signed out.", "");
+      };
+
+      // ---- plan ----
+      function parseList(value) {
+        return value
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean);
+      }
+
+      function planBody() {
+        const body = {
+          duration: Number($("duration").value),
+          budget: Number($("budget").value),
+          pace: $("pace").value,
+          interests: parseList($("interests").value),
+          destinations: parseList($("destinations").value)
+        };
+        if ($("startDate").value) body.startDate = $("startDate").value;
+        return body;
+      }
+
+      $("planBtn").onclick = async () => {
+        if (!state.token) return msg("planMsg", "Sign up first (step 1).", "err");
+        try {
+          const data = await call("POST", "/ai/plan-trip", planBody());
+          state.itinerary = data.trip;
+          renderItinerary(data.trip);
+          $("saveBtn").disabled = false;
+          msg("planMsg", "Itinerary generated. Scroll down, or save it.", "ok");
+        } catch (e) {
+          msg("planMsg", e.message, "err");
+        }
+      };
+
+      $("saveBtn").onclick = async () => {
+        try {
+          await call("POST", "/trips", planBody());
+          msg("planMsg", "Saved to your trips (step 3).", "ok");
+          loadTrips();
+        } catch (e) {
+          msg("planMsg", e.message, "err");
+        }
+      };
+
+      function renderItinerary(trip) {
+        $("itineraryCard").style.display = "block";
+        $("itinTitle").textContent = trip.tripTitle;
+        const c = trip.costBreakdown;
+        $("costSummary").innerHTML =
+          `<span>Total <b>$${trip.estimatedCost}</b></span>` +
+          `<span>Activities $${c.activities}</span><span>Lodging $${c.lodging}</span>` +
+          `<span>Transport $${c.transport}</span><span>${trip.destinations.join(" → ")}</span>`;
+        $("itinDays").innerHTML = trip.days.map(dayHtml).join("");
+        $("itinNotes").innerHTML = trip.planningNotes
+          .map((n) => `<li>${escapeHtml(n)}</li>`)
+          .join("");
+        $("itineraryCard").scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      function dayHtml(day) {
+        const acts = day.activities
+          .map(
+            (a) => `<div class="act">
+              <span class="time">${a.time}</span>
+              <span class="body"><span class="t">${escapeHtml(a.title)}</span>
+                <div class="d">${escapeHtml(a.description)}</div></span>
+              <span class="cost">${a.estimatedCost ? "$" + a.estimatedCost : "free"}</span>
+            </div>`
+          )
+          .join("");
+        return `<div class="day">
+          <div class="day-head"><span>Day ${day.day} · ${escapeHtml(day.city)}</span>
+            <small>${day.date || ""} · $${day.estimatedCost}</small></div>
+          ${day.transferNote ? `<div class="transfer">✈ ${escapeHtml(day.transferNote)}</div>` : ""}
+          ${acts}</div>`;
+      }
+
+      // ---- trips ----
+      async function loadTrips() {
+        if (!state.token) return;
+        try {
+          const data = await call("GET", "/trips");
+          renderTrips(data);
+        } catch (e) {
+          $("tripsList").innerHTML = `<div class="empty">${escapeHtml(e.message)}</div>`;
+        }
+      }
+      $("refreshTripsBtn").onclick = loadTrips;
+
+      function renderTrips(groups) {
+        const sections = [
+          ["Active", groups.active, "active"],
+          ["Saved", groups.saved, "saved"],
+          ["Past", groups.past, "past"]
+        ];
+        let html = "";
+        let total = 0;
+        for (const [label, list, kind] of sections) {
+          if (!list.length) continue;
+          total += list.length;
+          html += `<div class="group-title">${label}</div>`;
+          html += list.map((t) => tripRow(t, kind)).join("");
+        }
+        $("tripsList").innerHTML =
+          total > 0 ? html : `<div class="empty">No trips yet — generate one and hit Save.</div>`;
+      }
+
+      function tripRow(trip, kind) {
+        const actions = [];
+        if (trip.status === "saved")
+          actions.push(`<button class="ghost small" data-act="start" data-id="${trip.id}">Start</button>`);
+        if (trip.status === "active") {
+          actions.push(`<button class="ghost small" data-act="timeline" data-id="${trip.id}">Timeline</button>`);
+          actions.push(`<button class="ghost small" data-act="complete" data-id="${trip.id}">Complete</button>`);
+        }
+        actions.push(`<button class="ghost small" data-act="delete" data-id="${trip.id}">Delete</button>`);
+        return `<div class="trip-item">
+          <span class="pill ${kind}">${trip.status}</span>
+          <span class="grow"><b>${escapeHtml(trip.title)}</b> · ${trip.duration}d · $${trip.estimatedCost}</span>
+          ${actions.join(" ")}
+        </div>`;
+      }
+
+      $("tripsList").onclick = async (e) => {
+        const btn = e.target.closest("button[data-act]");
+        if (!btn) return;
+        const { act, id } = btn.dataset;
+        try {
+          if (act === "start") {
+            await call("POST", `/trips/${id}/start`);
+            await loadTrips();
+            openTimeline(id);
+          } else if (act === "complete") {
+            await call("POST", `/trips/${id}/complete`);
+            $("timelineCard").style.display = "none";
+            loadTrips();
+          } else if (act === "delete") {
+            await call("DELETE", `/trips/${id}`);
+            if (state.activeTripId === id) $("timelineCard").style.display = "none";
+            loadTrips();
+          } else if (act === "timeline") {
+            openTimeline(id);
+          }
+        } catch (err) {
+          alert(err.message);
+        }
+      };
+
+      // ---- timeline ----
+      async function openTimeline(tripId) {
+        state.activeTripId = tripId;
+        try {
+          const data = await call("GET", `/trips/${tripId}/timeline`);
+          renderTimeline(data.timeline);
+        } catch (e) {
+          alert(e.message);
+        }
+      }
+
+      function renderTimeline(tl) {
+        $("timelineCard").style.display = "block";
+        $("timelineMeta").innerHTML =
+          `<span>Status <b>${tl.status}</b></span>` +
+          `<span>Current day <b>${tl.currentDay ?? "—"}</b></span>` +
+          `<span>Progress <b>${tl.completedActivities}/${tl.totalActivities}</b></span>`;
+        // group entries by day
+        const byDay = {};
+        for (const entry of tl.entries) {
+          (byDay[entry.day] = byDay[entry.day] || { city: entry.city, date: entry.date, items: [] }).items.push(entry);
+        }
+        $("timelineDays").innerHTML = Object.entries(byDay)
+          .map(([day, info]) => {
+            const rows = info.items
+              .map((entry) => {
+                const a = entry.activity;
+                const canCheck = entry.status !== "done" && tl.status === "active";
+                return `<div class="act ${entry.status}">
+                  <span class="time">${a.time}</span>
+                  <span class="body"><span class="t">${escapeHtml(a.title)}</span>
+                    <span class="badge ${entry.status}">${entry.status}</span></span>
+                  ${
+                    canCheck
+                      ? `<button class="ghost small" data-checkin="${a.id}">Check in</button>`
+                      : entry.status === "done"
+                        ? `<span class="cost">✓ done</span>`
+                        : ""
+                  }
+                </div>`;
+              })
+              .join("");
+            return `<div class="day"><div class="day-head"><span>Day ${day} · ${escapeHtml(info.city)}</span>
+              <small>${info.date || ""}</small></div>${rows}</div>`;
+          })
+          .join("");
+        $("timelineTitle").textContent = "Live timeline";
+        $("timelineCard").scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      $("timelineDays").onclick = async (e) => {
+        const btn = e.target.closest("button[data-checkin]");
+        if (!btn || !state.activeTripId) return;
+        try {
+          await call(
+            "POST",
+            `/trips/${state.activeTripId}/activities/${btn.dataset.checkin}/check-in`
+          );
+          openTimeline(state.activeTripId);
+        } catch (err) {
+          alert(err.message);
+        }
+      };
+
+      function escapeHtml(str) {
+        return String(str).replace(
+          /[&<>"']/g,
+          (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]
+        );
+      }
+
+      // init
+      $("apiBase").addEventListener("change", ping);
+      ping();
+      setInterval(ping, 8000);
+      restoreSession();
+    </script>
+  </body>
+</html>
