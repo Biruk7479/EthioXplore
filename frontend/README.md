@@ -1,142 +1,88 @@
-# Frontend - EthioXplore Mobile App
+# EthioXplore - Frontend (React Native + Expo)
 
-React Native cross-platform mobile app (iOS/Android) with 3D viewer.
+A beautiful tourism app for discovering Ethiopia.
 
 ## Tech Stack
+- **Expo** (Managed Workflow)
+- **React Native**
+- **TypeScript**
+- **React Navigation**
+- **Zustand** (State Management)
+- **Tailwind-like styling**
 
-- **Framework:** React Native
-- **3D Graphics:** Three.js
-- **Language:** TypeScript
-- **Testing:** Jest
-- **Code Quality:** ESLint, Prettier
-- **Platforms:** iOS, Android
+---
 
-## Setup
-
-### Install Dependencies
-```bash
-cd frontend
-npm install
-```
-
-### Install CocoaPods (iOS only)
-```bash
-cd ios
-pod install
-cd ..
-```
-
-### Environment Variables
-Create `.env` file:
-```
-REACT_APP_API_URL=http://localhost:3000
-REACT_APP_ENV=development
-```
-
-### Run on Development
-
-**Android:**
-```bash
-npm run android
-```
-
-**iOS:**
-```bash
-npm run ios
-```
-
-### Run Tests
-```bash
-npm test
-```
-
-### Run Linting
-```bash
-npm run lint
-npm run format
-```
-
-## Project Structure
+## Folder Structure
 
 ```
 frontend/
 ├── src/
-│   ├── screens/       # App screens
-│   ├── components/    # Reusable components
-│   ├── navigation/    # Navigation setup
-│   ├── services/      # API calls
-│   ├── hooks/         # Custom React hooks
-│   ├── context/       # Context providers
-│   ├── utils/         # Utility functions
-│   └── App.tsx        # Entry point
-├── assets/
-│   ├── images/
-│   ├── fonts/
-│   └── models/        # GLB 3D models
-├── tests/             # Test files
-├── package.json
-└── tsconfig.json
+│   ├── assets/
+│   ├── components/
+│   ├── screens/
+│   ├── navigation/
+│   ├── hooks/
+│   ├── constants/
+│   └── ...
+├── App.tsx
+├── app.json
+└── package.json
+
 ```
 
-## Key Features
 
-- 🗺️ Interactive map viewer
-- 🎨 3D point of interest viewer (Three.js)
-- 📱 Cross-platform (iOS/Android)
-- 🔐 User authentication
-- 📍 Location-based recommendations
-- 🎫 Booking system
+---
 
-## Build & Deploy
+## How to Run the Project
 
-### Android APK
+### 1. Install Dependencies
+
 ```bash
-npm run build:android
+cd frontend
+npm install
+```
+### 2. Start the Development Server
+
+```bash 
+npx expo start
 ```
 
-### iOS IPA
-```bash
-npm run build:ios
+### 3. Run on Device / Emulator
+
+Android: Press a in the terminal
+iOS (Mac only): Press i
+Web Browser: Press w
+
+### Available Scripts
+
+```
+npx expo start              # Start development server
+npx expo start --clear      # Start with cache cleared
+npx expo run:android        # Build and run on Android
+npx expo run:ios            # Build and run on iOS (Mac)
+```
+### Key Features Implemented
+
+Beautiful Onboarding with Swipe
+Dark / Light Mode
+Profile Screen
+Edit Profile Screen
+Settings Screen with toggles
+
+### How to Add New Screens
+
+1. Create file in src/screens/
+2. Add to src/navigation/AppNavigator.tsx
+3. Import and use <Stack.Screen name="ScreenName" component={YourScreen} />
+
+-----
+
+### Assets
+Put your images in src/assets/images/
+Example usage:
+```tsx
+<Image source={require('../../assets/images/your-image.png')} />
 ```
 
-Built apps can be distributed via:
-- Google Play Store (Android)
-- Apple App Store (iOS)
-
-## CI/CD
-
-Workflows run automatically on PR/push:
-- ✅ Unit tests
-- ✅ Linting & type checks
-- ✅ Mobile app builds
-
-## Team
-
-- **Frontend Lead:** Hayat
-- **3D Integration:** Kena
-- **UI/UX:** Design team
-
-## Contributing
-
-1. Create feature branch: `git checkout -b feature/your-feature`
-2. Commit changes: `git commit -m "feat: your message"`
-3. Push: `git push origin feature/your-feature`
-4. Open Pull Request for review
-
-## Troubleshooting
-
-**Build fails on iOS?**
-```bash
-rm -rf ios/Pods
-cd ios && pod install && cd ..
-```
-
-**Android emulator issues?**
-```bash
-npm run android -- --reset-cache
-```
-
-**Type errors?**
-```bash
-npm run typecheck
-```
+Made with ❤️ for Ethiopian Tourism
+Happy Coding!
