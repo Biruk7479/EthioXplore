@@ -137,6 +137,21 @@ export class AuthService {
     return this.toSafeUser(user);
   }
 
+  /**
+   * Returns the admin account for an email, creating it when it does not exist yet. Used to give
+   * seeded demo hotels a real owner that can sign in and manage them.
+   */
+  async ensureAdminAccount(input: RegisterInput): Promise<SafeUser> {
+    const email = this.validateEmail(input.email);
+    const existingUser = await this.userRepository.findByEmail(email);
+
+    if (existingUser) {
+      return this.toSafeUser(existingUser);
+    }
+
+    return this.createPrivilegedUser({ ...input, email, role: UserRole.ADMIN });
+  }
+
   private async ensureSeededSuperAdmin(): Promise<void> {
     if (!env.superAdminEmail || !env.superAdminPassword) {
       return;

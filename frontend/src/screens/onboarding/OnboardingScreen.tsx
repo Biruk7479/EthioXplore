@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { View, Text, Image, TouchableOpacity, Dimensions, FlatList, NativeSyntheticEvent, NativeScrollEvent, StyleSheet } from 'react-native';
-import Icon from 'react-native-vector-icons/Ionicons';
+import { Ionicons as Icon } from '@expo/vector-icons';
 import { colors } from '../../constants/colors';
 
 const { width } = Dimensions.get('window');

@@ -35,12 +35,13 @@ import OrnamentDivider from '../../components/OrnamentDivider';
 import SocialButtons   from '../../components/SocialButtons';
 import WaveBottom      from '../../components/WaveBottom';
 import { Colors, Fonts } from '../../constants/tokens';
-import { login }         from '../../services/auth';
 import { apiErrorMessage } from '../../services/api';
+import { homeRouteFor, useSession } from '../../store/session';
 
 export default function LoginScreen({ navigation }: any) {
   const scheme = useColorScheme();
   const dark = scheme === 'dark';
+  const signIn = useSession((state) => state.signIn);
 
   const [email,    setEmail]    = useState('');
   const [password, setPassword] = useState('');
@@ -61,9 +62,9 @@ export default function LoginScreen({ navigation }: any) {
     if (!validate()) return;
     setLoading(true);
     try {
-      await login(email.trim(), password);
-      // Token is now stored; enter the trip planning flow.
-      navigation.reset({ index: 0, routes: [{ name: 'Welcome' }] });
+      const user = await signIn(email.trim(), password);
+      // Hotel owners manage their hotels; everyone else lands on the traveller home tabs.
+      navigation.reset({ index: 0, routes: [{ name: homeRouteFor(user) }] });
     } catch (err) {
       setPassErr(apiErrorMessage(err, 'Invalid email or password.'));
     } finally {

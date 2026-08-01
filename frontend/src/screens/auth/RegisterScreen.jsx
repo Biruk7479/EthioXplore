@@ -32,12 +32,14 @@ import OrnamentDivider from '../../components/OrnamentDivider';
 import SocialButtons  from '../../components/SocialButtons';
 import WaveBottom     from '../../components/WaveBottom';
 import { Colors, Fonts } from '../../constants/tokens';
-import { register }       from '../../services/auth';
+import { homeRouteFor, useSession } from '../../store/session';
 import { apiErrorMessage } from '../../services/api';
 
 export default function RegisterScreen({ navigation }) {
   const scheme = useColorScheme();
   const dark = scheme === 'dark';
+
+  const signUp = useSession((state) => state.signUp);
 
   // ── Form state ──
   const [fullName,        setFullName]        = useState('');
@@ -71,9 +73,9 @@ export default function RegisterScreen({ navigation }) {
     if (!validate()) return;
     setLoading(true);
     try {
-      await register(fullName.trim(), email.trim(), password);
-      // Account created and token stored; enter the trip planning flow.
-      navigation.reset({ index: 0, routes: [{ name: 'Welcome' }] });
+      const user = await signUp(fullName.trim(), email.trim(), password);
+      // Account created and token stored; land on the home the account's role gets.
+      navigation.reset({ index: 0, routes: [{ name: homeRouteFor(user) }] });
     } catch (err) {
       setEmailErr(apiErrorMessage(err, 'Registration failed. Try again.'));
     } finally {

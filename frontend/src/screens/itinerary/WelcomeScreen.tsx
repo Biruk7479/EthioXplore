@@ -36,8 +36,13 @@ export default function WelcomeScreen({ navigation }: Props) {
         <StatusBar barStyle="dark-content" />
       <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
         
-        {/* Header - Close Button */}
-        <TouchableOpacity style={styles.closeButton} onPress={() => navigation.goBack()}>
+        {/* Header - Close Button. As a tab there is nothing to go back to, so fall back Home. */}
+        <TouchableOpacity
+          style={styles.closeButton}
+          onPress={() =>
+            navigation.canGoBack() ? navigation.goBack() : navigation.navigate('Home')
+          }
+        >
           <Text style={styles.closeButtonText}>X</Text>
         </TouchableOpacity>
 

@@ -6,6 +6,7 @@ import { bookingRouter } from "./booking.routes";
 import { destinationRouter } from "./destination.routes";
 import { guideRouter } from "./guide.routes";
 import { healthRouter } from "./health.routes";
+import { hotelRouter } from "./hotel.routes";
 import { poiRouter } from "./poi.routes";
 import { tripRouter } from "./trip.routes";
 
@@ -17,5 +18,6 @@ apiRouter.use("/bookings", bookingRouter);
 apiRouter.use("/destinations", destinationRouter);
 apiRouter.use("/guides", guideRouter);
 apiRouter.use("/health", healthRouter);
+apiRouter.use("/hotels", hotelRouter);
 apiRouter.use("/pois", poiRouter);
 apiRouter.use("/trips", tripRouter);
