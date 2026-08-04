@@ -138,6 +138,24 @@ export default function AdminHomeScreen({ navigation }: Props) {
           </TouchableOpacity>
         </View>
 
+        {/* Events are run by the same partner account, from their own dashboard. */}
+        <View style={styles.quickLinks}>
+          <TouchableOpacity
+            style={[styles.quickLink, { backgroundColor: cardBg }]}
+            onPress={() => navigation.navigate('OrganizerDashboard')}
+          >
+            <Ionicons name="megaphone-outline" size={20} color="#0A3D2B" />
+            <Text style={[styles.quickLinkText, { color: textColor }]}>My events</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.quickLink, { backgroundColor: cardBg }]}
+            onPress={() => navigation.navigate('AddEvent')}
+          >
+            <Ionicons name="add-circle-outline" size={20} color="#0A3D2B" />
+            <Text style={[styles.quickLinkText, { color: textColor }]}>Add event</Text>
+          </TouchableOpacity>
+        </View>
+
         {/* Hotels */}
         <View style={styles.sectionHeader}>
           <Text style={[styles.sectionTitle, { color: textColor }]}>My hotels</Text>
@@ -302,6 +320,19 @@ const styles = StyleSheet.create({
   revenueValue: { fontSize: 20, fontWeight: '800', marginTop: 4 },
   linkBtn: { flexDirection: 'row', alignItems: 'center', gap: 2 },
   linkBtnText: { color: '#0A3D2B', fontWeight: '700', fontSize: 13 },
+
+  quickLinks: { flexDirection: 'row', gap: 12, paddingHorizontal: 20, marginTop: 14 },
+  quickLink: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    borderRadius: 16,
+    paddingVertical: 14,
+    elevation: 2,
+  },
+  quickLinkText: { fontSize: 14, fontWeight: '700' },
 
   sectionHeader: {
     flexDirection: 'row',

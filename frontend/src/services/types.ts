@@ -186,3 +186,108 @@ export interface CreateBookingInput {
   rooms?: number;
   paymentMethod?: string;
 }
+
+/* ── Events & tickets ──────────────────────────────────────────────────── */
+
+/** An event as the API returns it. The screens use the friendlier `EventItem` shape. */
+export interface ApiEvent {
+  id: string;
+  title: string;
+  description: string;
+  location: string;
+  city: string;
+  /** YYYY-MM-DD. */
+  date: string;
+  time: string;
+  price: number;
+  capacity: number;
+  category: string;
+  organizerName: string;
+  imageUrl: string | null;
+  currency: string;
+  isPublished: boolean;
+  booked: number;
+  spotsLeft: number;
+  isSoldOut: boolean;
+}
+
+export interface EventBooking {
+  id: string;
+  reference: string;
+  eventId: string;
+  userId: string;
+  eventTitle: string;
+  eventDate: string;
+  eventTime: string;
+  eventLocation: string;
+  eventImageUrl: string | null;
+  guestName: string;
+  guestEmail: string;
+  tickets: number;
+  pricePerTicket: number;
+  totalPrice: number;
+  currency: string;
+  status: 'confirmed' | 'cancelled';
+  createdAt: string;
+  updatedAt: string;
+  cancelledAt: string | null;
+}
+
+export interface EventInput {
+  title: string;
+  description?: string;
+  location: string;
+  city?: string;
+  date: string;
+  time?: string;
+  price: number;
+  capacity: number;
+  category?: string;
+  organizerName?: string;
+  imageUrl?: string | null;
+  isPublished?: boolean;
+}
+
+export interface EventSearchParams {
+  category?: string;
+  city?: string;
+  search?: string;
+  upcoming?: boolean;
+}
+
+/* ── Saved trips ───────────────────────────────────────────────────────── */
+
+export interface StoredActivity extends PlannedActivity {
+  checkedInAt: string | null;
+}
+
+export interface StoredDay extends Omit<PlannedDay, 'activities'> {
+  activities: StoredActivity[];
+}
+
+export type TripStatus = 'saved' | 'active' | 'completed' | 'cancelled';
+
+export interface StoredTrip {
+  id: string;
+  title: string;
+  status: TripStatus;
+  source: string;
+  duration: number;
+  destinations: string[];
+  days: StoredDay[];
+  estimatedCost: number;
+  costBreakdown: TripCostBreakdown;
+  planningNotes: string[];
+  createdAt: string;
+  updatedAt: string;
+  startedAt: string | null;
+  completedAt: string | null;
+  preferences: PlanPreferences;
+}
+
+/** GET /trips groups a traveller's trips the way the My Trips tabs need them. */
+export interface TripCollections {
+  active: StoredTrip[];
+  saved: StoredTrip[];
+  past: StoredTrip[];
+}

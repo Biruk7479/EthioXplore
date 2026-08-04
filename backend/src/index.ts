@@ -1,13 +1,13 @@
 import { createApp } from "./app";
 import { env } from "./config/env";
-import { seedDemoHotels } from "./services/hotel-seed.service";
+import { seedDemoData } from "./services/demo-seed.service";
 
 const app = createApp();
 
-// Demo hotels are written before the port opens so the first hotel request already has data.
-seedDemoHotels()
+// Demo hotels and events are written before the port opens so the first request already has data.
+seedDemoData()
   .catch((error) => {
-    console.error("Could not seed demo hotels:", error);
+    console.error("Could not seed demo data:", error);
   })
   .finally(() => {
     app.listen(env.port, () => {

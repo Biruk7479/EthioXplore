@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 
 import HomeScreen from '../screens/home/HomeScreen';
 import HotelListScreen from '../screens/hotels/HotelListScreen';
-import WelcomeScreen from '../screens/itinerary/WelcomeScreen';
+import MyTripsScreen from '../screens/trips/MyTripsScreen';
 import AIChatScreen from '../screens/bot/AIChatScreen';
 import ProfileScreen from '../screens/profile/ProfileScreen';
 
@@ -13,7 +13,7 @@ const Tab = createBottomTabNavigator();
 const ICONS: Record<string, keyof typeof Ionicons.glyphMap> = {
   Home: 'home',
   HotelList: 'bed',
-  Trips: 'airplane',
+  MyTrips: 'airplane',
   Bot: 'chatbubble-ellipses',
   Profile: 'person',
 };
@@ -41,7 +41,7 @@ export default function BottomTabNavigator() {
       <Tab.Screen name="Home" component={HomeScreen} />
       {/* Named after the stack route so `navigate('HotelList')` from Home switches to this tab. */}
       <Tab.Screen name="HotelList" component={HotelListScreen} options={{ title: 'Hotels' }} />
-      <Tab.Screen name="Trips" component={WelcomeScreen} options={{ title: 'My Trips' }} />
+      <Tab.Screen name="MyTrips" component={MyTripsScreen} options={{ title: 'My Trips' }} />
       <Tab.Screen name="Bot" component={AIChatScreen} options={{ title: 'Assistant' }} />
       <Tab.Screen name="Profile" component={ProfileScreen} />
     </Tab.Navigator>

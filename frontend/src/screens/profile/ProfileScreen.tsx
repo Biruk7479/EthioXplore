@@ -29,7 +29,8 @@ type MenuItem = {
 };
 
 const menuItems: MenuItem[] = [
-  { title: 'My Trips', icon: 'map-outline', screen: 'Welcome' },
+  { title: 'My Trips', icon: 'map-outline', screen: 'MyTrips' },
+  { title: 'Events', icon: 'calendar-outline', screen: 'EventsList' },
   { title: 'Tickets & Bookings', icon: 'ticket-outline', screen: 'MyBookings' },
   { title: 'Saved / Favorites', icon: 'heart-outline', screen: 'Saved' },
   { title: 'Reviews', icon: 'star-outline', screen: 'MyReviews' },
@@ -76,7 +77,11 @@ const ProfileScreen = ({ navigation }: any) => {
   };
 
   const items: MenuItem[] = isHotelAdmin(user)
-    ? [{ title: 'Hotel dashboard', icon: 'business-outline', screen: 'AdminHome' }, ...menuItems]
+    ? [
+        { title: 'Hotel dashboard', icon: 'business-outline', screen: 'AdminHome' },
+        { title: 'Organizer dashboard', icon: 'megaphone-outline', screen: 'OrganizerDashboard' },
+        ...menuItems,
+      ]
     : menuItems;
 
   return (

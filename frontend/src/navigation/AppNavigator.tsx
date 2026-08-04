@@ -29,6 +29,25 @@ import PlaceReviewScreen from '../screens/community/PlaceReviewScreen';
 import SavedScreen from '../screens/community/SavedScreen';
 import ShareExperienceScreen from '../screens/community/ShareExperienceScreen';
 
+// Events & tickets
+import EventsListScreen from '../screens/events/EventsListScreen';
+import EventDetailScreen from '../screens/events/EventDetailScreen';
+import EventBookingScreen from '../screens/events/EventBookingScreen';
+import AddEventScreen from '../screens/events/AddEventScreen';
+import OrganizerDashboardScreen from '../screens/events/OrganizerDashboardScreen';
+
+// Trips
+import MyTripsScreen from '../screens/trips/MyTripsScreen';
+import AITripIntroScreen from '../screens/trips/AITripIntroScreen';
+import TripPreferencesScreen from '../screens/trips/TripPreferencesScreen';
+import AIGeneratingScreen from '../screens/trips/AIGeneratingScreen';
+import AITripResultScreen from '../screens/trips/AITripResultScreen';
+import TripItineraryScreen from '../screens/trips/TripItineraryScreen';
+import DayDetailScreen from '../screens/trips/DayDetailScreen';
+import PackingListScreen from '../screens/trips/PackingListScreen';
+import ExpensesScreen from '../screens/trips/ExpensesScreen';
+import TripDocumentsScreen from '../screens/trips/TripDocumentsScreen';
+
 // Hotels & booking
 import HotelListScreen from '../screens/hotels/HotelListScreen';
 import HotelDetailScreen from '../screens/hotels/HotelDetailScreen';
@@ -77,6 +96,28 @@ export type RootStackParamList = {
   PlaceReview: { place?: unknown } | undefined;
   Saved: undefined;
   ShareExperience: undefined;
+
+  EventsList: undefined;
+  EventDetail: { eventId: string };
+  EventBooking: { eventId: string };
+  AddEvent: undefined;
+  OrganizerDashboard: undefined;
+
+  MyTrips: undefined;
+  AITripIntro: undefined;
+  TripPreferences: undefined;
+  AIGenerating: {
+    destinations?: string[];
+    dateRange?: string;
+    who?: string;
+    interests?: string[];
+  };
+  AITripResult: undefined;
+  TripItinerary: { tripId?: string; fromAI?: boolean } | undefined;
+  DayDetail: { tripId?: string; dayIndex: number };
+  PackingList: undefined;
+  Expenses: undefined;
+  TripDocuments: undefined;
 
   HotelList: { stay?: StaySearch } | undefined;
   HotelDetail: { hotelId: string; hotelName?: string; stay: StaySearch };
@@ -152,6 +193,25 @@ export default function AppNavigator() {
         <Stack.Screen name="PlaceReview" component={PlaceReviewScreen} />
         <Stack.Screen name="Saved" component={SavedScreen} />
         <Stack.Screen name="ShareExperience" component={ShareExperienceScreen} />
+
+        {/* Events & tickets */}
+        <Stack.Screen name="EventsList" component={EventsListScreen} />
+        <Stack.Screen name="EventDetail" component={EventDetailScreen} />
+        <Stack.Screen name="EventBooking" component={EventBookingScreen} />
+        <Stack.Screen name="AddEvent" component={AddEventScreen} />
+        <Stack.Screen name="OrganizerDashboard" component={OrganizerDashboardScreen} />
+
+        {/* Trips */}
+        <Stack.Screen name="MyTrips" component={MyTripsScreen} />
+        <Stack.Screen name="AITripIntro" component={AITripIntroScreen} />
+        <Stack.Screen name="TripPreferences" component={TripPreferencesScreen} />
+        <Stack.Screen name="AIGenerating" component={AIGeneratingScreen} />
+        <Stack.Screen name="AITripResult" component={AITripResultScreen} />
+        <Stack.Screen name="TripItinerary" component={TripItineraryScreen} />
+        <Stack.Screen name="DayDetail" component={DayDetailScreen} />
+        <Stack.Screen name="PackingList" component={PackingListScreen} />
+        <Stack.Screen name="Expenses" component={ExpensesScreen} />
+        <Stack.Screen name="TripDocuments" component={TripDocumentsScreen} />
 
         {/* Hotels & booking */}
         <Stack.Screen name="HotelList" component={HotelListScreen} />

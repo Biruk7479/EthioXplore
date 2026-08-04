@@ -36,9 +36,9 @@ const featuredSlides = [
 ];
 
 const quickActions = [
-  { title: 'AI Planner', icon: 'sparkles-outline', screen: 'Welcome' },
+  { title: 'AI Planner', icon: 'sparkles-outline', screen: 'AITripIntro' },
   { title: '3D/XR', icon: 'cube-outline', screen: 'XRHub' },
-  { title: 'Community', icon: 'people-outline', screen: 'Community' },
+  { title: 'Events', icon: 'calendar-outline', screen: 'EventsList' },
   { title: 'Hotels', icon: 'bed-outline', screen: 'HotelList' },
 ] as const;
 

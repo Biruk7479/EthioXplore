@@ -64,6 +64,12 @@ export function formatDateRange(checkIn: string, checkOut: string): string {
   } ${Number(outDay)}, ${outYear}`;
 }
 
+/** "Jan 19, 2026" — how a single event date is shown. */
+export function formatEventDate(date: string): string {
+  const [year, month, day] = date.split('-');
+  return `${MONTHS[Number(month) - 1]} ${Number(day)}, ${year}`;
+}
+
 export function formatCurrency(amount: number, currency = 'ETB'): string {
   return `${currency} ${Math.round(amount).toLocaleString('en-US')}`;
 }
