@@ -1,15 +1,18 @@
 {
   "expo": {
-    "name": "frontend-expo",
-    "slug": "frontend-expo",
+    "name": "EthioXplore",
+    "slug": "ethioxplore",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.ethioxplore.app"
     },
     "android": {
+      "package": "com.ethioxplore.app",
+      "versionCode": 1,
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",
