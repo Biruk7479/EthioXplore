@@ -32,6 +32,7 @@ const menuItems: MenuItem[] = [
   { title: 'My Trips', icon: 'map-outline', screen: 'MyTrips' },
   { title: 'Events', icon: 'calendar-outline', screen: 'EventsList' },
   { title: 'Tickets & Bookings', icon: 'ticket-outline', screen: 'MyBookings' },
+  { title: 'Community', icon: 'people-outline', screen: 'Community' },
   { title: 'Saved / Favorites', icon: 'heart-outline', screen: 'Saved' },
   { title: 'Reviews', icon: 'star-outline', screen: 'MyReviews' },
   { title: 'Payment Methods', icon: 'card-outline', screen: 'PaymentMethods' },

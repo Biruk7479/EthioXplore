@@ -17,6 +17,16 @@ const filters = ['All', '3D MODELS', 'VR TOURS', 'AR SITES', 'NATURE', 'HERITAGE
 
 const xrItems = [
   {
+    // Ships with the app and opens in the built-in Three.js viewer rather than a browser.
+    id: '0',
+    title: 'Heritage Model (in-app viewer)',
+    views: 'Bundled',
+    rating: 'Three.js',
+    image: 'https://images.unsplash.com/photo-1567878570818-77bb7d1e3d78?q=80&w=600&auto=format&fit=crop',
+    url: '',
+    local: true,
+  },
+  {
     id: '1',
     title: 'LALIBELA Churches',
     views: '2.8K Views',
@@ -140,9 +150,15 @@ export default function XRHubScreen({ navigation }: any) {
               <Text style={[styles.cardMeta, { color: subText }]}>Full 3D Model</Text>
               <TouchableOpacity
                 style={styles.exploreBtn}
-                onPress={() => openInBrowser(item.url)}
+                onPress={() =>
+                  (item as { local?: boolean }).local
+                    ? navigation.navigate('ThreeDViewer', { title: item.title })
+                    : openInBrowser(item.url)
+                }
               >
-                <Text style={styles.exploreText}>EXPLORE 3D</Text>
+                <Text style={styles.exploreText}>
+                  {(item as { local?: boolean }).local ? 'VIEW IN 3D' : 'EXPLORE 3D'}
+                </Text>
               </TouchableOpacity>
             </View>
           </View>

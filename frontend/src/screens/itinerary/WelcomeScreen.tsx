@@ -86,11 +86,11 @@ export default function WelcomeScreen({ navigation }: Props) {
             <Text style={styles.buttonPrimaryText}>Create New AI Plan</Text>
           </TouchableOpacity>
           
-          <TouchableOpacity 
+          <TouchableOpacity
             style={[styles.button, styles.buttonSecondary]}
-            onPress={() => navigation.navigate('Preferences')}
+            onPress={() => navigation.navigate('Chat')}
           >
-            <Text style={styles.buttonSecondaryText}>Refine Preferences</Text>
+            <Text style={styles.buttonSecondaryText}>Ask the trip assistant</Text>
           </TouchableOpacity>
         </View>
 

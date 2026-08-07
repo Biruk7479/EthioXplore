@@ -73,6 +73,11 @@ export default function AITripIntroScreen({ navigation }: any) {
             <Text style={styles.secondaryBtnText}>View My AI Plan</Text>
           </TouchableOpacity>
         )}
+
+        {/* The original step-by-step planner, kept reachable alongside the quick flow. */}
+        <TouchableOpacity style={styles.linkBtn} onPress={() => navigation.navigate('Welcome')}>
+          <Text style={styles.linkText}>Use the guided planner instead</Text>
+        </TouchableOpacity>
       </View>
     </View>
   );
@@ -80,6 +85,8 @@ export default function AITripIntroScreen({ navigation }: any) {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
+  linkBtn: { alignItems: 'center', paddingVertical: 14 },
+  linkText: { color: '#D9A32A', fontSize: 14, fontWeight: '600' },
   closeBtn: { position: 'absolute', top: 50, right: 20, zIndex: 10 },
   content: { flex: 1, paddingHorizontal: 24, paddingTop: 100, alignItems: 'center' },
   iconCircle: {

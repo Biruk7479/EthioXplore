@@ -21,6 +21,7 @@ import HomeScreen from '../screens/home/HomeScreen';
 import ExploreScreen from '../screens/explore/ExploreScreen';
 import DestinationDetailScreen from '../screens/explore/DestinationDetailScreen';
 import XRHubScreen from '../screens/xr/XRHubScreen';
+import ThreeDViewerScreen from '../screens/ThreeDViewerScreen/ThreeDViewerScreen';
 import AIChatScreen from '../screens/bot/AIChatScreen';
 
 // Community
@@ -90,6 +91,8 @@ export type RootStackParamList = {
   Explore: undefined;
   DestinationDetail: { destination?: unknown } | undefined;
   XRHub: undefined;
+  /** Three.js viewer. Without a modelUri it loads the bundled heritage model. */
+  ThreeDViewer: { modelUri?: string; title?: string } | undefined;
   Bot: undefined;
 
   Community: undefined;
@@ -186,6 +189,7 @@ export default function AppNavigator() {
         <Stack.Screen name="Explore" component={ExploreScreen} />
         <Stack.Screen name="DestinationDetail" component={DestinationDetailScreen} />
         <Stack.Screen name="XRHub" component={XRHubScreen} />
+        <Stack.Screen name="ThreeDViewer" component={ThreeDViewerScreen} />
         <Stack.Screen name="Bot" component={AIChatScreen} />
 
         {/* Community */}
