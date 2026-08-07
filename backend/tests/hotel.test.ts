@@ -210,6 +210,56 @@ describe("hotel management", () => {
     expect(owned.body.hotels).toHaveLength(2);
   });
 
+  it("keeps a fully booked hotel in the results, marked as unavailable", async () => {
+    const hotel = await createHotel(ownerToken, { name: "One Room Inn" });
+    const room = await addRoom(ownerToken, hotel.id, { quantity: 1 });
+
+    const booked = await book(travellerToken, {
+      hotelId: hotel.id,
+      roomId: room.id,
+      checkIn: day(6),
+      checkOut: day(7),
+      guests: 2
+    });
+
+    expect(booked.status).toBe(201);
+
+    const list = await request(app)
+      .get("/api/v1/hotels")
+      .query({ checkIn: day(6), checkOut: day(7), guests: 2 });
+
+    expect(list.status).toBe(200);
+    // Still listed with its price, so the traveller can see it and shift their dates.
+    expect(list.body.hotels[0]).toMatchObject({
+      name: "One Room Inn",
+      pricePerNight: 6430,
+      hasAvailability: false
+    });
+
+    const freeDates = await request(app)
+      .get("/api/v1/hotels")
+      .query({ checkIn: day(20), checkOut: day(21), guests: 2 });
+
+    expect(freeDates.body.hotels[0].hasAvailability).toBe(true);
+  });
+
+  it("lists hotels from every city when no city is given", async () => {
+    const addis = await createHotel(ownerToken, { name: "Addis Inn", city: "Addis Ababa" });
+    await addRoom(ownerToken, addis.id);
+    const gondar = await createHotel(ownerToken, { name: "Gondar Lodge", city: "Gondar" });
+    await addRoom(ownerToken, gondar.id);
+
+    const all = await request(app).get("/api/v1/hotels");
+    expect(all.body.hotels.map((hotel: Hotel) => hotel.name).sort()).toEqual([
+      "Addis Inn",
+      "Gondar Lodge"
+    ]);
+
+    const filtered = await request(app).get("/api/v1/hotels").query({ city: "Gondar" });
+    expect(filtered.body.hotels).toHaveLength(1);
+    expect(filtered.body.hotels[0].name).toBe("Gondar Lodge");
+  });
+
   it("refuses hotel creation for travellers and edits from other admins", async () => {
     const denied = await request(app)
       .post("/api/v1/hotels")

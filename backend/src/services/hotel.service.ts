@@ -87,8 +87,10 @@ export class HotelService {
           }
         }
 
-        // A hotel with no bookable room for the requested stay is noise on the results screen.
-        return view.pricePerNight !== null;
+        // A hotel that has published no room at all is an empty shell, so it stays out. One that
+        // is merely full for the requested dates is still listed, marked as unavailable, so the
+        // traveller can see it and move their dates.
+        return view.roomTypes > 0;
       });
 
     return this.sortHotels(views, query.sort);
@@ -374,11 +376,13 @@ export class HotelService {
     bookings: StoredBooking[],
     stay: StayFilter
   ): HotelView {
-    const bookable = rooms
-      .map((room) => this.toRoomView(room, bookings, stay))
-      .filter((room) => room.isAvailable);
+    const roomViews = rooms.map((room) => this.toRoomView(room, bookings, stay));
+    const onSale = roomViews.filter((room) => room.isActive);
+    const bookable = roomViews.filter((room) => room.isAvailable);
 
-    const prices = bookable.map((room) => room.pricePerNight);
+    // The card always shows the cheapest room the hotel sells, even when it is full for the
+    // requested dates; `hasAvailability` is what says whether it can be booked right now.
+    const prices = onSale.map((room) => room.pricePerNight);
 
     return {
       id: hotel.id,
@@ -391,7 +395,8 @@ export class HotelService {
       imageUrl: hotel.imageUrl,
       currency: "ETB",
       pricePerNight: prices.length > 0 ? Math.min(...prices) : null,
-      roomTypes: rooms.length,
+      roomTypes: onSale.length,
+      hasAvailability: bookable.length > 0,
       isPublished: hotel.isPublished
     };
   }

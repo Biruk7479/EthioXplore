@@ -105,9 +105,11 @@ export interface HotelView {
   amenities: string[];
   imageUrl: string | null;
   currency: "ETB";
-  /** Cheapest active room, which is the "ETB x/night" figure on the hotel card. */
+  /** Cheapest room the hotel sells, which is the "ETB x/night" figure on the hotel card. */
   pricePerNight: number | null;
   roomTypes: number;
+  /** Whether any room can actually be booked for the dates and party that were searched. */
+  hasAvailability: boolean;
   isPublished: boolean;
 }
 

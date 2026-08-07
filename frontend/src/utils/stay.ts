@@ -74,10 +74,10 @@ export function formatCurrency(amount: number, currency = 'ETB'): string {
   return `${currency} ${Math.round(amount).toLocaleString('en-US')}`;
 }
 
-/** Tomorrow night for two, in Addis: the stay the hotel screens open with. */
+/** Tomorrow night for two, anywhere in Ethiopia: the stay the hotel screens open with. */
 export function defaultStay(): StaySearch {
   const checkIn = addDays(today(), 1);
-  return { city: 'Addis Ababa', checkIn, checkOut: addDays(checkIn, 1), guests: 2 };
+  return { city: '', checkIn, checkOut: addDays(checkIn, 1), guests: 2 };
 }
 
 export function pluralize(count: number, word: string): string {
@@ -88,7 +88,7 @@ export function pluralize(count: number, word: string): string {
 export function formatStayLabel(stay: StaySearch): string {
   const nights = nightsBetween(stay.checkIn, stay.checkOut);
   return [
-    stay.city,
+    stay.city || 'All Ethiopia',
     `${formatShortDate(stay.checkIn)} – ${formatShortDate(stay.checkOut)}`,
     pluralize(nights, 'Night'),
     pluralize(stay.guests, 'Guest'),

@@ -239,9 +239,16 @@ export default function AdminHomeScreen({ navigation }: Props) {
                 <Text style={[styles.hotelMeta, { color: subText }]}>
                   {hotel.rooms.length} room types · {hotelBookings.length} bookings
                   {hotel.pricePerNight === null
-                    ? ' · no bookable room'
+                    ? ''
                     : ` · from ${formatCurrency(hotel.pricePerNight)}`}
                 </Text>
+
+                {/* A hotel with no room on sale is not shown to travellers at all. */}
+                {hotel.pricePerNight === null ? (
+                  <Text style={styles.warnMeta}>
+                    Not visible to travellers yet — add a room to publish it
+                  </Text>
+                ) : null}
 
                 <View style={styles.hotelActions}>
                   <TouchableOpacity
@@ -371,6 +378,7 @@ const styles = StyleSheet.create({
   pill: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10 },
   pillText: { fontSize: 11, fontWeight: '700' },
   hotelMeta: { fontSize: 12, marginTop: 4 },
+  warnMeta: { fontSize: 12, marginTop: 4, color: '#B3261E', fontWeight: '600' },
   hotelActions: { flexDirection: 'row', gap: 8, marginTop: 12 },
   actionBtn: {
     backgroundColor: '#F0EDE6',

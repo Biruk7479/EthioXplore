@@ -98,9 +98,11 @@ export interface Hotel {
   amenities: string[];
   imageUrl: string | null;
   currency: string;
-  /** Cheapest bookable room, or null when nothing is available. */
+  /** Cheapest room the hotel sells, or null when it has none on sale. */
   pricePerNight: number | null;
   roomTypes: number;
+  /** Whether anything can actually be booked for the dates and party searched. */
+  hasAvailability: boolean;
   isPublished: boolean;
 }
 

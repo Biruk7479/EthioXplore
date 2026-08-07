@@ -39,7 +39,8 @@ import {
 
 type Props = NativeStackScreenProps<RootStackParamList, 'HotelList'>;
 
-const CITIES = ['Addis Ababa', 'Lalibela', 'Bahir Dar', 'Axum', 'Gondar'];
+// '' is the "everywhere" option, so the list opens with every published hotel.
+const CITIES = ['', 'Addis Ababa', 'Lalibela', 'Bahir Dar', 'Axum', 'Gondar'];
 
 const PRICE_FILTERS = [
   { label: 'Under ETB 5,000', value: 5000 },
@@ -191,7 +192,7 @@ export default function HotelListScreen({ navigation, route }: Props) {
             <View style={styles.centered}>
               <Icon name="bed-outline" size={40} color={subText} />
               <Text style={[styles.emptyText, { color: subText }]}>
-                No hotels available in {stay.city} for these dates.
+                No hotels published{stay.city ? ` in ${stay.city}` : ''} yet.
               </Text>
             </View>
           ) : null}
@@ -210,7 +211,10 @@ export default function HotelListScreen({ navigation, route }: Props) {
                 <View style={styles.cardTop}>
                   <View style={{ flex: 1 }}>
                     <Text style={[styles.hotelName, { color: textColor }]}>{hotel.name}</Text>
-                    <Text style={[styles.location, { color: subText }]}>{hotel.address}</Text>
+                    <Text style={[styles.location, { color: subText }]}>
+                      {hotel.address}
+                      {stay.city ? '' : ` · ${hotel.city}`}
+                    </Text>
                   </View>
                   {hotel.rating > 0 ? (
                     <View style={styles.ratingBadge}>
@@ -230,12 +234,17 @@ export default function HotelListScreen({ navigation, route }: Props) {
 
                 <View style={styles.cardBottom}>
                   {hotel.pricePerNight === null ? (
-                    <Text style={[styles.price, { color: subText }]}>Sold out</Text>
+                    <Text style={[styles.price, { color: subText }]}>No rooms on sale</Text>
                   ) : (
-                    <Text style={[styles.price, { color: textColor }]}>
-                      {formatCurrency(hotel.pricePerNight, hotel.currency)}
-                      <Text style={[styles.perNight, { color: subText }]}>/night</Text>
-                    </Text>
+                    <View>
+                      <Text style={[styles.price, { color: textColor }]}>
+                        {formatCurrency(hotel.pricePerNight, hotel.currency)}
+                        <Text style={[styles.perNight, { color: subText }]}>/night</Text>
+                      </Text>
+                      {hotel.hasAvailability ? null : (
+                        <Text style={styles.soldOutNote}>Full for these dates</Text>
+                      )}
+                    </View>
                   )}
                   <TouchableOpacity
                     style={styles.selectBtn}
@@ -352,7 +361,7 @@ export default function HotelListScreen({ navigation, route }: Props) {
             <View style={styles.chipRow}>
               {CITIES.map((city) => (
                 <TouchableOpacity
-                  key={city}
+                  key={city || 'all'}
                   style={[
                     styles.chip,
                     { backgroundColor: isDark ? '#24382D' : '#E8E8E8' },
@@ -366,7 +375,7 @@ export default function HotelListScreen({ navigation, route }: Props) {
                       { color: draftStay.city === city ? '#FFFFFF' : textColor },
                     ]}
                   >
-                    {city}
+                    {city || 'All cities'}
                   </Text>
                 </TouchableOpacity>
               ))}
@@ -528,6 +537,7 @@ const styles = StyleSheet.create({
   },
   price: { fontSize: 16, fontWeight: '700' },
   perNight: { fontSize: 13, fontWeight: '400' },
+  soldOutNote: { fontSize: 11, color: '#B3261E', fontWeight: '600', marginTop: 2 },
   selectBtn: {
     backgroundColor: '#D9A32A',
     paddingHorizontal: 18,
