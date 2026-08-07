@@ -1,5 +1,6 @@
 /**
- * My Bookings — every stay the signed-in traveller has booked, newest first, with cancellation.
+ * My Bookings — the signed-in traveller's hotel stays and event tickets, newest first, each
+ * cancellable from here.
  */
 
 import React, { useCallback, useEffect, useState } from 'react';
@@ -21,8 +22,9 @@ import { useFocusEffect } from '@react-navigation/native';
 
 import { apiErrorMessage } from '../../services/api';
 import { cancelBooking, listMyBookings } from '../../services/bookings';
-import { Booking } from '../../services/types';
-import { formatCurrency, formatDateRange, pluralize } from '../../utils/stay';
+import { cancelTickets, listMyTickets } from '../../services/events';
+import { Booking, EventBooking } from '../../services/types';
+import { formatCurrency, formatDateRange, formatEventDate, pluralize } from '../../utils/stay';
 
 const STATUS_COLORS: Record<Booking['status'], { bg: string; text: string; label: string }> = {
   confirmed: { bg: '#E8F5E9', text: '#0A3D2B', label: 'Confirmed' },
@@ -34,6 +36,7 @@ export default function MyBookingsScreen({ navigation }: any) {
   const isDark = useColorScheme() === 'dark';
 
   const [bookings, setBookings] = useState<Booking[]>([]);
+  const [tickets, setTickets] = useState<EventBooking[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
@@ -47,7 +50,9 @@ export default function MyBookingsScreen({ navigation }: any) {
   const load = useCallback(async () => {
     setError('');
     try {
-      setBookings(await listMyBookings());
+      const [stays, eventTickets] = await Promise.all([listMyBookings(), listMyTickets()]);
+      setBookings(stays);
+      setTickets(eventTickets);
     } catch (err) {
       setError(apiErrorMessage(err, 'Could not load your bookings.'));
     }
@@ -75,6 +80,27 @@ export default function MyBookingsScreen({ navigation }: any) {
     setRefreshing(true);
     await load();
     setRefreshing(false);
+  };
+
+  const confirmCancelTicket = (ticket: EventBooking) => {
+    Alert.alert('Cancel these tickets?', `${ticket.eventTitle} · ${formatEventDate(ticket.eventDate)}`, [
+      { text: 'Keep them', style: 'cancel' },
+      {
+        text: 'Cancel tickets',
+        style: 'destructive',
+        onPress: async () => {
+          setCancellingId(ticket.id);
+          try {
+            const updated = await cancelTickets(ticket.id);
+            setTickets((current) => current.map((item) => (item.id === updated.id ? updated : item)));
+          } catch (err) {
+            Alert.alert('Could not cancel', apiErrorMessage(err));
+          } finally {
+            setCancellingId(null);
+          }
+        },
+      },
+    ]);
   };
 
   const confirmCancel = (booking: Booking) => {
@@ -136,7 +162,7 @@ export default function MyBookingsScreen({ navigation }: any) {
             </View>
           ) : null}
 
-          {!error && bookings.length === 0 ? (
+          {!error && bookings.length === 0 && tickets.length === 0 ? (
             <View style={styles.centered}>
               <Ionicons name="bed-outline" size={40} color={subText} />
               <Text style={[styles.emptyText, { color: subText }]}>
@@ -149,6 +175,10 @@ export default function MyBookingsScreen({ navigation }: any) {
                 <Text style={styles.primaryBtnText}>Find a hotel</Text>
               </TouchableOpacity>
             </View>
+          ) : null}
+
+          {bookings.length > 0 ? (
+            <Text style={[styles.sectionTitle, { color: textColor }]}>Hotel stays</Text>
           ) : null}
 
           {bookings.map((booking) => {
@@ -203,6 +233,65 @@ export default function MyBookingsScreen({ navigation }: any) {
               </View>
             );
           })}
+
+          {tickets.length > 0 ? (
+            <Text style={[styles.sectionTitle, { color: textColor, marginTop: 10 }]}>
+              Event tickets
+            </Text>
+          ) : null}
+
+          {tickets.map((ticket) => {
+            const status = ticket.status === 'cancelled' ? STATUS_COLORS.cancelled : STATUS_COLORS.confirmed;
+
+            return (
+              <View key={ticket.id} style={[styles.card, { backgroundColor: cardBg }]}>
+                {ticket.eventImageUrl ? (
+                  <Image source={{ uri: ticket.eventImageUrl }} style={styles.image} />
+                ) : (
+                  <View style={[styles.image, styles.imageFallback]}>
+                    <Ionicons name="calendar-outline" size={26} color="#9A9A9A" />
+                  </View>
+                )}
+
+                <View style={styles.info}>
+                  <Text style={[styles.hotelName, { color: textColor }]}>{ticket.eventTitle}</Text>
+                  <Text style={[styles.meta, { color: subText }]}>
+                    {formatEventDate(ticket.eventDate)} · {ticket.eventTime}
+                  </Text>
+                  <Text style={[styles.meta, { color: subText }]}>{ticket.eventLocation}</Text>
+                  <Text style={[styles.meta, { color: subText }]}>
+                    {pluralize(ticket.tickets, 'ticket')}
+                  </Text>
+                  <Text style={[styles.reference, { color: subText }]}>
+                    Booking ID {ticket.reference}
+                  </Text>
+
+                  <View style={styles.bottomRow}>
+                    <Text style={[styles.price, { color: textColor }]}>
+                      {formatCurrency(ticket.totalPrice, ticket.currency)}
+                    </Text>
+                    <View style={[styles.statusBadge, { backgroundColor: status.bg }]}>
+                      <Text style={[styles.statusText, { color: status.text }]}>{status.label}</Text>
+                    </View>
+                  </View>
+
+                  {ticket.status === 'confirmed' ? (
+                    <TouchableOpacity
+                      style={styles.cancelBtn}
+                      onPress={() => confirmCancelTicket(ticket)}
+                      disabled={cancellingId === ticket.id}
+                    >
+                      {cancellingId === ticket.id ? (
+                        <ActivityIndicator size="small" color="#B3261E" />
+                      ) : (
+                        <Text style={styles.cancelText}>Cancel tickets</Text>
+                      )}
+                    </TouchableOpacity>
+                  ) : null}
+                </View>
+              </View>
+            );
+          })}
         </ScrollView>
       )}
     </View>
@@ -231,6 +320,7 @@ const styles = StyleSheet.create({
   },
   primaryBtnText: { color: '#000', fontWeight: '700' },
 
+  sectionTitle: { fontSize: 15, fontWeight: '700', marginBottom: 10 },
   card: { borderRadius: 16, overflow: 'hidden', marginBottom: 16, elevation: 2 },
   image: { width: '100%', height: 140 },
   imageFallback: { backgroundColor: '#E4E4E4', alignItems: 'center', justifyContent: 'center' },
