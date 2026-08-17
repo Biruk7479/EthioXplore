@@ -11,6 +11,7 @@ import {
   Linking,
 } from 'react-native';
 import { Ionicons as Icon } from '@expo/vector-icons';
+import { Photos } from '../../constants/photos';
 
 const tabs = ['Overview', 'Experience', 'Reviews', 'Map'];
 
@@ -38,7 +39,7 @@ export default function DestinationDetailScreen({ navigation, route }: any) {
       <ScrollView showsVerticalScrollIndicator={false}>
         {/* Hero Image */}
         <Image
-          source={{ uri: destination?.image || 'https://picsum.photos/id/1015/800/600' }}
+          source={{ uri: destination?.image || Photos.lalibela }}
           style={styles.hero}
         />
 

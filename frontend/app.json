@@ -24,8 +24,18 @@
     "web": {
       "favicon": "./assets/favicon.png"
     },
+    "backgroundColor": "#0A3D2B",
+    "primaryColor": "#0A3D2B",
     "plugins": [
-      "expo-asset"
+      "expo-asset",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "backgroundColor": "#0A3D2B",
+          "imageWidth": 180
+        }
+      ]
     ]
   }
 }

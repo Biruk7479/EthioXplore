@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, ReactNode } from 'react';
+import { Photos } from '../constants/photos';
 
 export type Comment = {
   id: string;
@@ -45,8 +46,8 @@ const initialPosts: Post[] = [
     id: '1',
     user: 'joshua_j',
     location: 'Lalibela, Ethiopia',
-    avatar: 'https://picsum.photos/id/64/100/100',
-    image: 'https://picsum.photos/id/1015/600/500',
+    avatar: Photos.traveller1,
+    image: Photos.festival,
     caption: 'Amazing rock-hewn churches in Lalibela!',
     likes: 15,
     liked: false,
@@ -68,8 +69,8 @@ const initialPosts: Post[] = [
     id: '2',
     user: 'sara_m',
     location: 'Addis Ababa, Ethiopia',
-    avatar: 'https://picsum.photos/id/65/100/100',
-    image: 'https://picsum.photos/id/1016/600/500',
+    avatar: Photos.traveller2,
+    image: Photos.simien,
     caption: 'Beautiful sunset in Addis',
     likes: 22,
     liked: false,
@@ -82,8 +83,8 @@ const initialPosts: Post[] = [
     id: '3',
     user: 'daniel_k',
     location: 'Axum, Ethiopia',
-    avatar: 'https://picsum.photos/id/66/100/100',
-    image: 'https://picsum.photos/id/1018/600/500',
+    avatar: Photos.traveller3,
+    image: Photos.coffee,
     caption: 'Exploring the ancient stelae of Axum',
     likes: 9,
     liked: false,

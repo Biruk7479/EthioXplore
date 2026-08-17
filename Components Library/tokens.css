@@ -1,0 +1,56 @@
+/* ═══════════════════════════════════════════════
+   EthioXplore Design Tokens
+   File: tokens.css
+   Usage: Import this first in your project
+   Source: Extracted from Figma / EthioXplore_Prototype.html
+═══════════════════════════════════════════════ */
+
+:root {
+  /* ── Brand Colors ── */
+  --forest:        #0B3D2E;
+  --forest-dark:   #082e20;
+  --forest-mid:    #1a5c42;
+  --forest-light:  #e6f7f0;
+  --teal:          #1FA78A;
+  --teal-light:    #e0f5f0;
+  --gold:          #D4A017;
+  --gold-light:    #fef7e0;
+  --cream:         #F5EFE6;
+  --charcoal:      #0D1117;
+
+  /* ── Semantic Text ── */
+  --text-primary:   #0D1117;
+  --text-secondary: #444444;
+  --text-muted:     #888888;
+  --text-hint:      #aaaaaa;
+
+  /* ── Surfaces ── */
+  --surface:    #ffffff;
+  --page-bg:    #f8f4ef;
+  --border:     #ede8e0;
+
+  /* ── Status ── */
+  --danger:     #e74c3c;
+  --danger-bg:  #feecec;
+  --success:    #1FA78A;
+  --warning:    #D4A017;
+
+  /* ── Border Radius ── */
+  --r-sm:   8px;
+  --r-md:  12px;
+  --r-lg:  16px;
+  --r-xl:  20px;
+  --r-2xl: 28px;
+
+  /* ── Typography ── */
+  --font-display: 'Playfair Display', serif;
+  --font-body:    'DM Sans', sans-serif;
+
+  /* ── Shadows ── */
+  --shadow-sm: 0 2px 8px rgba(0,0,0,.07);
+  --shadow-md: 0 4px 20px rgba(0,0,0,.10);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,.14);
+
+  /* ── Transitions ── */
+  --ease: all .2s ease;
+}

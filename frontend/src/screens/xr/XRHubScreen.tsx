@@ -12,6 +12,7 @@ import {
   Linking,
 } from 'react-native';
 import { Ionicons as Icon } from '@expo/vector-icons';
+import { Photos } from '../../constants/photos';
 
 const filters = ['All', '3D MODELS', 'VR TOURS', 'AR SITES', 'NATURE', 'HERITAGES'];
 
@@ -31,7 +32,7 @@ const xrItems = [
     title: 'LALIBELA Churches',
     views: '2.8K Views',
     rating: '4.9 Rating',
-    image: 'https://picsum.photos/id/1015/400/300',
+    image: Photos.lalibela,
     url: 'https://sketchfab.com/3d-models/lalibela-rock-hewn-churches-ethiopia',
   },
   {
@@ -39,7 +40,7 @@ const xrItems = [
     title: 'National Museum of Ethiopia',
     views: '1.5K Views',
     rating: '4.6 Rating',
-    image: 'https://picsum.photos/id/1018/400/300',
+    image: Photos.museum,
     url: 'https://sketchfab.com',
   },
   {
@@ -47,7 +48,7 @@ const xrItems = [
     title: 'Sof Omar Caves',
     views: '980 Views',
     rating: '4.5 Rating',
-    image: 'https://picsum.photos/id/1019/400/300',
+    image: Photos.sofOmar,
     url: 'https://sketchfab.com',
   },
   {
@@ -55,7 +56,7 @@ const xrItems = [
     title: 'Monolithic Church of St. George',
     views: '3.1K Views',
     rating: '4.9 Rating',
-    image: 'https://picsum.photos/id/1020/400/300',
+    image: Photos.church,
     url: 'https://sketchfab.com',
   },
 ];

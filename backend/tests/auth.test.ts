@@ -110,6 +110,51 @@ describe("auth endpoints", () => {
     expect(createAdminResponse.body.user.role).toBe("admin");
   });
 
+  it("lets a signed-in user edit their own profile but not their role", async () => {
+    const app = createApp();
+
+    const signup = await request(app).post("/api/v1/auth/signup").send({
+      name: "Profile User",
+      email: "profile@example.com",
+      password: "SecurePass123"
+    });
+
+    const token = signup.body.accessToken as string;
+
+    const updated = await request(app)
+      .patch("/api/v1/auth/me")
+      .set("Authorization", `Bearer ${token}`)
+      .send({
+        name: "Profile Updated",
+        bio: "Exploring Ethiopia and beyond",
+        location: "Addis Ababa, Ethiopia",
+        phone: "+251700000000",
+        role: "super_admin"
+      });
+
+    expect(updated.status).toBe(200);
+    expect(updated.body.user).toMatchObject({
+      name: "Profile Updated",
+      bio: "Exploring Ethiopia and beyond",
+      location: "Addis Ababa, Ethiopia",
+      role: "user"
+    });
+
+    const me = await request(app).get("/api/v1/auth/me").set("Authorization", `Bearer ${token}`);
+
+    expect(me.body.user.name).toBe("Profile Updated");
+
+    const anonymous = await request(app).patch("/api/v1/auth/me").send({ name: "Nope" });
+    expect(anonymous.status).toBe(401);
+
+    const tooLong = await request(app)
+      .patch("/api/v1/auth/me")
+      .set("Authorization", `Bearer ${token}`)
+      .send({ bio: "x".repeat(300) });
+
+    expect(tooLong.status).toBe(400);
+  });
+
   it("rejects tampered bearer tokens", async () => {
     const app = createApp();
 
@@ -133,7 +178,9 @@ describe("auth endpoints", () => {
     ).toString("base64url");
     const forgedToken = `x.${forgedPayload}.${signature}`;
 
-    const response = await request(app).get("/api/v1/auth/me").set("Authorization", `Bearer ${forgedToken}`);
+    const response = await request(app)
+      .get("/api/v1/auth/me")
+      .set("Authorization", `Bearer ${forgedToken}`);
 
     expect(response.status).toBe(401);
   });

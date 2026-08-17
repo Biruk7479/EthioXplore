@@ -1,0 +1,1980 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>EthioXplore — Component Library v1.0</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+/* ═══════════════════════════════════════════════
+   DESIGN TOKENS — Single source of truth
+   Extracted from EthioXplore Figma / Prototype
+═══════════════════════════════════════════════ */
+:root {
+  /* Brand Colors */
+  --forest:        #0B3D2E;
+  --forest-dark:   #082e20;
+  --forest-mid:    #1a5c42;
+  --forest-light:  #e6f7f0;
+  --teal:          #1FA78A;
+  --teal-light:    #e0f5f0;
+  --gold:          #D4A017;
+  --gold-light:    #fef7e0;
+  --cream:         #F5EFE6;
+  --charcoal:      #0D1117;
+
+  /* Semantic Text */
+  --text-primary:   #0D1117;
+  --text-secondary: #444444;
+  --text-muted:     #888888;
+  --text-hint:      #aaaaaa;
+
+  /* Surfaces */
+  --surface:        #ffffff;
+  --surface-raised: #ffffff;
+  --page-bg:        #f8f4ef;
+  --border:         #ede8e0;
+
+  /* Status */
+  --danger:         #e74c3c;
+  --danger-bg:      #feecec;
+  --success:        #1FA78A;
+  --warning:        #D4A017;
+
+  /* Spacing */
+  --r-sm:   8px;
+  --r-md:  12px;
+  --r-lg:  16px;
+  --r-xl:  20px;
+  --r-2xl: 28px;
+
+  /* Typography */
+  --font-display: 'Playfair Display', serif;
+  --font-body:    'DM Sans', sans-serif;
+
+  /* Shadows */
+  --shadow-sm: 0 2px 8px rgba(0,0,0,.07);
+  --shadow-md: 0 4px 20px rgba(0,0,0,.10);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,.14);
+
+  /* Transitions */
+  --ease: all .2s ease;
+}
+
+/* ═══════════════════════════════════════════════
+   SHELL / STORYBOOK LAYOUT
+═══════════════════════════════════════════════ */
+*{box-sizing:border-box;margin:0;padding:0;}
+body {
+  font-family: var(--font-body);
+  background: #0e0e0e;
+  color: var(--text-primary);
+  min-height: 100vh;
+}
+
+.shell { display: flex; min-height: 100vh; }
+
+/* ── Sidebar Nav ── */
+.sb-nav {
+  width: 220px;
+  background: #0a0a0a;
+  border-right: 1px solid #1e1e1e;
+  padding: 0;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  flex-shrink: 0;
+}
+.sb-logo {
+  padding: 20px 18px 14px;
+  border-bottom: 1px solid #1e1e1e;
+}
+.sb-logo .mark {
+  font-family: var(--font-display);
+  font-size: 15px;
+  color: #fff;
+  letter-spacing: .3px;
+}
+.sb-logo .sub {
+  font-size: 9px;
+  color: #444;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+.sb-dots {
+  display: flex;
+  gap: 4px;
+  margin-top: 8px;
+}
+.sb-dots span {
+  width: 7px; height: 7px; border-radius: 50%;
+}
+
+.sb-section {
+  padding: 14px 18px 4px;
+  font-size: 8px;
+  font-weight: 700;
+  color: #333;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+}
+.sb-item {
+  display: block;
+  padding: 7px 18px;
+  font-size: 11px;
+  color: #555;
+  cursor: pointer;
+  border-left: 2px solid transparent;
+  transition: var(--ease);
+  text-decoration: none;
+}
+.sb-item:hover { color: #ccc; background: #111; }
+.sb-item.active { color: #fff; border-left-color: var(--gold); background: #111; }
+.sb-count {
+  float: right;
+  background: #1a1a1a;
+  color: #444;
+  font-size: 9px;
+  padding: 1px 5px;
+  border-radius: 3px;
+}
+
+/* ── Content Area ── */
+.content {
+  flex: 1;
+  padding: 0;
+  overflow-x: hidden;
+}
+
+.page-header {
+  background: #0a0a0a;
+  border-bottom: 1px solid #1e1e1e;
+  padding: 20px 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.page-header h1 {
+  font-family: var(--font-display);
+  font-size: 20px;
+  color: #fff;
+  font-weight: 600;
+}
+.page-header p { font-size: 11px; color: #555; margin-top: 2px; }
+.version-tag {
+  background: #111;
+  border: 1px solid #222;
+  color: #555;
+  font-size: 10px;
+  padding: 5px 10px;
+  border-radius: 5px;
+  letter-spacing: .5px;
+}
+
+.tokens-strip {
+  background: #060606;
+  border-bottom: 1px solid #1a1a1a;
+  padding: 10px 40px;
+  display: flex;
+  gap: 24px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.tok {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  color: #444;
+}
+.tok-swatch {
+  width: 14px; height: 14px;
+  border-radius: 3px;
+  border: 1px solid rgba(255,255,255,.06);
+}
+.tok-hex { color: #666; font-size: 9px; letter-spacing: .3px; }
+
+/* ── Component Section ── */
+.comp-section {
+  padding: 40px 40px 20px;
+  border-bottom: 1px solid #1a1a1a;
+}
+.comp-section:last-child { border-bottom: none; }
+.section-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+.section-head h2 {
+  font-family: var(--font-display);
+  font-size: 17px;
+  color: #fff;
+  font-weight: 600;
+}
+.section-head .tag {
+  font-size: 9px;
+  background: #1a1a1a;
+  color: #555;
+  padding: 2px 7px;
+  border-radius: 4px;
+  letter-spacing: .5px;
+  text-transform: uppercase;
+}
+.section-desc {
+  font-size: 11px;
+  color: #444;
+  margin-bottom: 20px;
+  line-height: 1.6;
+}
+.section-desc code {
+  font-size: 10px;
+  background: #111;
+  color: #888;
+  padding: 1px 5px;
+  border-radius: 3px;
+}
+
+.preview-box {
+  background: var(--page-bg);
+  border-radius: 12px;
+  padding: 28px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-start;
+  margin-bottom: 14px;
+}
+.preview-box.col {
+  flex-direction: column;
+  gap: 10px;
+  align-items: stretch;
+}
+.preview-box.dark {
+  background: var(--forest-dark);
+}
+.preview-box.charcoal {
+  background: var(--charcoal);
+}
+
+.prop-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+.prop-table th {
+  background: #0d0d0d;
+  color: #444;
+  text-align: left;
+  padding: 6px 12px;
+  font-weight: 600;
+  letter-spacing: .5px;
+  font-size: 9px;
+  text-transform: uppercase;
+}
+.prop-table td {
+  padding: 7px 12px;
+  border-bottom: 1px solid #161616;
+  color: #555;
+}
+.prop-table tr:last-child td { border-bottom: none; }
+.prop-table td:first-child { color: #ccc; font-weight: 500; }
+.prop-table td code {
+  background: #111;
+  color: var(--gold);
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-size: 10px;
+}
+
+/* ══════════════════════════════════════════════
+   COMPONENT STYLES — REUSABLE
+   Copy these to your project as /styles/components.css
+══════════════════════════════════════════════ */
+
+/* ── C1: BUTTON ── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: .3px;
+  padding: 11px 20px;
+  border-radius: var(--r-lg);
+  border: none;
+  cursor: pointer;
+  transition: var(--ease);
+  text-decoration: none;
+  white-space: nowrap;
+  line-height: 1;
+}
+/* Primary */
+.btn-primary {
+  background: var(--forest);
+  color: #fff;
+}
+.btn-primary:hover { background: var(--forest-mid); transform: translateY(-1px); }
+.btn-primary:active { transform: scale(.97); }
+
+/* Secondary */
+.btn-secondary {
+  background: var(--surface);
+  color: var(--forest);
+  border: 1.5px solid var(--border);
+}
+.btn-secondary:hover { background: var(--cream); border-color: var(--forest); }
+.btn-secondary:active { transform: scale(.97); }
+
+/* Ghost */
+.btn-ghost {
+  background: transparent;
+  color: var(--forest);
+  border: none;
+}
+.btn-ghost:hover { background: var(--forest-light); }
+.btn-ghost:active { transform: scale(.97); }
+
+/* Gold CTA */
+.btn-gold {
+  background: var(--gold);
+  color: #fff;
+}
+.btn-gold:hover { background: #c8930f; transform: translateY(-1px); }
+.btn-gold:active { transform: scale(.97); }
+
+/* Danger */
+.btn-danger {
+  background: var(--danger);
+  color: #fff;
+}
+.btn-danger:hover { background: #c0392b; }
+
+/* Sizes */
+.btn-sm { padding: 7px 14px; font-size: 10px; border-radius: var(--r-md); }
+.btn-lg { padding: 14px 28px; font-size: 13px; border-radius: var(--r-xl); }
+.btn-full { width: 100%; }
+
+/* Icon Button */
+.btn-icon {
+  width: 36px; height: 36px;
+  padding: 0;
+  border-radius: 50%;
+  background: rgba(255,255,255,.15);
+  color: #fff;
+  border: 1px solid rgba(255,255,255,.22);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: var(--ease);
+  font-size: 14px;
+}
+.btn-icon:hover { background: rgba(255,255,255,.26); }
+
+/* Loading State */
+.btn-loading { opacity: .6; pointer-events: none; }
+.btn-loading::after {
+  content: '';
+  width: 12px; height: 12px;
+  border: 2px solid rgba(255,255,255,.4);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin .7s linear infinite;
+  margin-left: 6px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Disabled */
+.btn:disabled, .btn-disabled {
+  opacity: .4;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* ── C2: BADGE ── */
+.badge {
+  display: inline-block;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .4px;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 5px;
+  line-height: 1.4;
+}
+.badge-gold    { background: var(--gold-light);  color: #a07810; }
+.badge-green   { background: var(--forest-light); color: var(--forest); }
+.badge-teal    { background: var(--teal-light);   color: #0e7a60; }
+.badge-danger  { background: var(--danger-bg);    color: var(--danger); }
+.badge-neutral { background: #f0ece4;             color: #777; }
+.badge-forest  { background: var(--forest);       color: #fff; }
+
+.badge-dot {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.badge-dot::before {
+  content: '';
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  display: inline-block;
+}
+
+/* ── C3: CARD ── */
+.card {
+  background: var(--surface);
+  border-radius: var(--r-xl);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+.card-body { padding: 14px; }
+
+/* Destination Card */
+.dest-card {
+  width: 160px;
+  cursor: pointer;
+  transition: var(--ease);
+}
+.dest-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+.dest-card .card-thumb {
+  height: 110px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 48px;
+  position: relative;
+  background: var(--forest-light);
+}
+.dest-card .card-badge {
+  position: absolute;
+  top: 8px; right: 8px;
+}
+.dest-card .card-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.dest-card .card-tags {
+  display: flex;
+  gap: 4px;
+  margin-top: 5px;
+  flex-wrap: wrap;
+}
+.dest-card .card-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 7px;
+}
+.dest-card .card-loc {
+  font-size: 10px;
+  color: var(--text-muted);
+}
+.dest-card .card-rating {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--forest);
+  background: var(--forest-light);
+  padding: 2px 7px;
+  border-radius: 5px;
+}
+
+/* Tag */
+.card-tag {
+  font-size: 9px;
+  color: var(--teal);
+  background: var(--teal-light);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-weight: 500;
+}
+
+/* Highlight Card */
+.hl-card {
+  background: var(--surface);
+  border-radius: var(--r-lg);
+  border: 1px solid var(--border);
+  padding: 10px;
+  display: flex;
+  gap: 9px;
+}
+.hl-icon {
+  width: 36px; height: 36px;
+  border-radius: var(--r-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+.hl-icon.green  { background: var(--forest-light); }
+.hl-icon.gold   { background: var(--gold-light); }
+.hl-icon.teal   { background: var(--teal-light); }
+.hl-title { font-size: 11px; font-weight: 600; color: var(--text-primary); }
+.hl-sub   { font-size: 10px; color: var(--text-muted); margin-top: 2px; line-height: 1.4; }
+
+/* XR Preview Card */
+.xr-card {
+  background: linear-gradient(120deg, var(--forest), var(--forest-mid));
+  border-radius: var(--r-lg);
+  padding: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  transition: var(--ease);
+}
+.xr-card:hover { transform: scale(1.01); }
+.xr-title { font-size: 12px; font-weight: 700; color: #fff; margin-bottom: 2px; }
+.xr-sub   { font-size: 10px; color: rgba(255,255,255,.6); }
+.xr-cta {
+  background: var(--gold);
+  border-radius: var(--r-sm);
+  padding: 7px 11px;
+  font-size: 10px;
+  font-weight: 700;
+  color: #fff;
+  white-space: nowrap;
+}
+
+/* ── C4: TEXT INPUT ── */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.field label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  letter-spacing: .2px;
+}
+.field .hint {
+  font-size: 10px;
+  color: var(--text-hint);
+  margin-top: 2px;
+}
+.field .error-msg {
+  font-size: 10px;
+  color: var(--danger);
+  margin-top: 2px;
+}
+
+.input {
+  font-family: var(--font-body);
+  font-size: 12px;
+  color: var(--text-primary);
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-md);
+  padding: 10px 12px;
+  outline: none;
+  transition: var(--ease);
+  width: 100%;
+}
+.input::placeholder { color: var(--text-hint); }
+.input:hover  { border-color: #c8c0b4; }
+.input:focus  { border-color: var(--forest); box-shadow: 0 0 0 3px rgba(11,61,46,.1); }
+.input.error  { border-color: var(--danger); }
+.input.error:focus { box-shadow: 0 0 0 3px rgba(231,76,60,.1); }
+.input:disabled { background: var(--page-bg); color: var(--text-hint); cursor: not-allowed; }
+
+/* With Icon */
+.input-wrap {
+  position: relative;
+}
+.input-wrap .input { padding-left: 36px; }
+.input-wrap .input-icon {
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 15px;
+  color: var(--text-hint);
+  pointer-events: none;
+}
+.input-wrap .input-right {
+  position: absolute;
+  right: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+/* Search Box (hero variant) */
+.search-input {
+  background: rgba(255,255,255,.13);
+  border: 1px solid rgba(255,255,255,.22);
+  border-radius: var(--r-md);
+  padding: 9px 12px;
+  color: #fff;
+  font-size: 12px;
+  font-family: var(--font-body);
+  outline: none;
+  transition: var(--ease);
+  width: 100%;
+}
+.search-input::placeholder { color: rgba(255,255,255,.45); }
+.search-input:focus { border-color: rgba(255,255,255,.5); background: rgba(255,255,255,.18); }
+
+/* Textarea */
+.textarea {
+  resize: vertical;
+  min-height: 80px;
+  line-height: 1.6;
+}
+
+/* Select */
+.select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23888'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 30px;
+  cursor: pointer;
+}
+
+/* ── C5: DATE PICKER ── */
+.datepicker-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl);
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+  max-width: 280px;
+  font-size: 12px;
+}
+.dp-header {
+  background: var(--forest);
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.dp-header .dp-month {
+  font-family: var(--font-display);
+  font-size: 15px;
+  color: #fff;
+  font-weight: 600;
+}
+.dp-nav {
+  background: rgba(255,255,255,.15);
+  border: none;
+  color: #fff;
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  transition: var(--ease);
+}
+.dp-nav:hover { background: rgba(255,255,255,.28); }
+.dp-body { padding: 12px 14px; }
+.dp-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--text-hint);
+  letter-spacing: .5px;
+  margin-bottom: 6px;
+}
+.dp-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+.dp-day {
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: var(--ease);
+  color: var(--text-secondary);
+}
+.dp-day:hover:not(.dp-other):not(.dp-selected) { background: var(--forest-light); color: var(--forest); }
+.dp-day.dp-selected { background: var(--forest); color: #fff; font-weight: 600; }
+.dp-day.dp-today:not(.dp-selected) { color: var(--teal); font-weight: 600; }
+.dp-day.dp-in-range { background: var(--forest-light); border-radius: 0; }
+.dp-day.dp-other { color: #ddd; cursor: default; }
+.dp-day.dp-disabled { color: #ddd; cursor: not-allowed; }
+
+/* Date Range Row */
+.date-range-row {
+  display: flex;
+  gap: 8px;
+}
+.date-range-input {
+  flex: 1;
+  text-align: center;
+  cursor: pointer;
+}
+
+/* ── C6: MODAL ── */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.52);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 20px;
+}
+/* For static preview: faux backdrop */
+.modal-preview {
+  background: rgba(0,0,0,.45);
+  border-radius: 12px;
+  padding: 32px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 320px;
+}
+.modal {
+  background: var(--surface);
+  border-radius: var(--r-2xl);
+  overflow: hidden;
+  box-shadow: var(--shadow-lg);
+  max-width: 340px;
+  width: 100%;
+}
+.modal-header {
+  background: var(--forest);
+  padding: 16px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.modal-title {
+  font-family: var(--font-display);
+  font-size: 16px;
+  color: #fff;
+  font-weight: 600;
+}
+.modal-close {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.15);
+  border: none;
+  color: #fff;
+  font-size: 14px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: var(--ease);
+}
+.modal-close:hover { background: rgba(255,255,255,.28); }
+.modal-body { padding: 18px; }
+.modal-footer {
+  padding: 0 18px 18px;
+  display: flex;
+  gap: 8px;
+}
+
+/* ── C7: TABBAR ── */
+.tab-bar {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  padding: 0 16px;
+}
+.tab-item {
+  flex: 1;
+  padding: 10px 4px 8px;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-align: center;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  letter-spacing: .3px;
+  transition: var(--ease);
+  text-transform: uppercase;
+}
+.tab-item:hover { color: var(--text-secondary); }
+.tab-item.active {
+  color: var(--forest);
+  border-bottom-color: var(--gold);
+}
+
+/* Bottom Navigation Tab Bar */
+.bottom-nav {
+  display: flex;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  padding: 8px 0 4px;
+}
+.bnav-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  cursor: pointer;
+  padding: 4px 0;
+  transition: var(--ease);
+}
+.bnav-icon { font-size: 20px; line-height: 1; }
+.bnav-label { font-size: 9px; font-weight: 600; color: var(--text-hint); letter-spacing: .3px; }
+.bnav-item.active .bnav-icon { filter: none; }
+.bnav-item.active .bnav-label { color: var(--forest); }
+.bnav-dot {
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: var(--gold);
+  position: absolute;
+  top: -2px; right: -2px;
+}
+.bnav-icon-wrap { position: relative; display: inline-block; }
+
+/* ── C8: APP BAR ── */
+.app-bar {
+  background: var(--forest);
+  padding: 32px 18px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+.app-bar .bar-title {
+  font-family: var(--font-display);
+  font-size: 18px;
+  color: #fff;
+  font-weight: 600;
+}
+.app-bar .bar-sub { font-size: 11px; color: rgba(255,255,255,.6); margin-top: 1px; }
+.app-bar .bar-actions { display: flex; gap: 6px; }
+
+/* ── C9: BOTTOM SHEET ── */
+.bottom-sheet {
+  background: var(--surface);
+  border-radius: 24px 24px 0 0;
+  overflow: hidden;
+  box-shadow: 0 -8px 40px rgba(0,0,0,.18);
+}
+.bs-handle {
+  width: 36px; height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  margin: 10px auto 0;
+}
+.bs-header {
+  padding: 14px 18px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+}
+.bs-title {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.bs-body { padding: 16px 18px; }
+
+/* ── C10: LIST VIEW ── */
+.list-view {
+  background: var(--surface);
+  border-radius: var(--r-xl);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+.list-item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  transition: var(--ease);
+}
+.list-item:last-child { border-bottom: none; }
+.list-item:hover { background: var(--page-bg); }
+.list-icon {
+  width: 34px; height: 34px;
+  border-radius: var(--r-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+.list-text .lt { font-size: 12px; font-weight: 500; color: var(--text-primary); }
+.list-text .ls { font-size: 10px; color: var(--text-muted); margin-top: 1px; }
+.list-right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-hint);
+  font-size: 14px;
+}
+.list-value {
+  font-size: 10px;
+  background: var(--page-bg);
+  color: var(--text-muted);
+  padding: 2px 7px;
+  border-radius: 4px;
+}
+
+/* ── C11: TOGGLE ── */
+.toggle {
+  width: 38px; height: 22px;
+  background: #ddd;
+  border-radius: 11px;
+  position: relative;
+  cursor: pointer;
+  transition: background .22s;
+  flex-shrink: 0;
+  border: none;
+  outline: none;
+}
+.toggle.on { background: var(--forest); }
+.toggle::after {
+  content: '';
+  position: absolute;
+  top: 3px; left: 3px;
+  width: 16px; height: 16px;
+  background: #fff;
+  border-radius: 50%;
+  transition: transform .22s;
+  box-shadow: 0 1px 3px rgba(0,0,0,.25);
+}
+.toggle.on::after { transform: translateX(16px); }
+
+/* ── C12: RATING ── */
+.rating {
+  display: flex;
+  gap: 3px;
+  align-items: center;
+}
+.star {
+  font-size: 14px;
+  cursor: pointer;
+  transition: transform .15s;
+  line-height: 1;
+}
+.star:hover { transform: scale(1.2); }
+.star.on  { color: var(--gold); }
+.star.off { color: #ddd; }
+.star.half { color: var(--gold); opacity: .6; }
+
+.rating-display {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.rating-score {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--forest);
+}
+.rating-count {
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+/* ── C13: CHIP / FILTER ── */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  border: 1.5px solid transparent;
+  transition: var(--ease);
+  letter-spacing: .3px;
+  line-height: 1;
+}
+.chip-on {
+  background: var(--forest);
+  color: #fff;
+  border-color: var(--forest);
+}
+.chip-off {
+  background: #f0ece4;
+  color: #555;
+  border-color: #e0d8cc;
+}
+.chip-off:hover { border-color: var(--forest); color: var(--forest); }
+.chip-teal-on {
+  background: var(--teal);
+  color: #fff;
+  border-color: var(--teal);
+}
+.chip-gold-on {
+  background: var(--gold);
+  color: #fff;
+  border-color: var(--gold);
+}
+
+/* ── C14: REVIEW CARD ── */
+.review-card {
+  background: var(--surface);
+  border-radius: var(--r-lg);
+  border: 1px solid var(--border);
+  padding: 12px;
+}
+.review-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 7px;
+}
+.reviewer-avatar {
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 700;
+  color: #fff;
+  flex-shrink: 0;
+}
+.reviewer-name { font-size: 11px; font-weight: 600; color: var(--text-primary); }
+.reviewer-date { font-size: 9px; color: var(--text-muted); margin-top: 1px; }
+.review-stars  { margin-left: auto; font-size: 10px; color: var(--gold); }
+.review-text   { font-size: 11px; color: var(--text-secondary); line-height: 1.6; }
+
+/* ── C15: STAT STRIP ── */
+.stat-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+}
+.stat-cell {
+  padding: 12px 8px;
+  text-align: center;
+  border-right: 1px solid var(--border);
+}
+.stat-cell:last-child { border-right: none; }
+.stat-value {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--forest);
+}
+.stat-label {
+  font-size: 9px;
+  color: var(--text-muted);
+  margin-top: 2px;
+  letter-spacing: .5px;
+  text-transform: uppercase;
+}
+
+/* ── C16: AVATAR / PROFILE ── */
+.avatar {
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  color: #fff;
+  flex-shrink: 0;
+}
+.avatar-sm  { width: 30px; height: 30px; font-size: 10px; }
+.avatar-md  { width: 40px; height: 40px; font-size: 14px; }
+.avatar-lg  { width: 52px; height: 52px; font-size: 18px; }
+.avatar-forest { background: var(--forest); }
+.avatar-gold   { background: linear-gradient(135deg, var(--gold), #c8860d); }
+.avatar-teal   { background: var(--teal); }
+
+.av-badge-pill {
+  display: inline-block;
+  font-size: 8px;
+  font-weight: 700;
+  background: var(--forest-light);
+  color: var(--teal);
+  padding: 2px 7px;
+  border-radius: 4px;
+  letter-spacing: .4px;
+  text-transform: uppercase;
+}
+
+/* ── C17: TOAST / ALERT ── */
+.toast {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--r-md);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.toast-success { background: var(--forest-light); color: var(--forest); border: 1px solid rgba(11,61,46,.2); }
+.toast-warning { background: var(--gold-light);   color: #7d5c00;      border: 1px solid rgba(212,160,23,.25); }
+.toast-danger  { background: var(--danger-bg);    color: var(--danger); border: 1px solid rgba(231,76,60,.2); }
+.toast-info    { background: var(--teal-light);   color: #0e7a60;       border: 1px solid rgba(31,167,138,.2); }
+.toast-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+.toast-text strong { font-weight: 600; display: block; font-size: 12px; }
+.toast-text span { font-size: 11px; opacity: .8; }
+
+/* ── C18: PROFILE CARD ── */
+.profile-card-full {
+  background: var(--surface);
+  border-radius: 18px;
+  border: 1px solid var(--border);
+  padding: 14px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  box-shadow: var(--shadow-md);
+}
+
+/* ── SECTION LABEL ── */
+.section-label {
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--text-hint);
+  letter-spacing: .9px;
+  text-transform: uppercase;
+  padding: 10px 0 5px;
+}
+
+/* ── Scroll chip row ── */
+.chip-row {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+/* ══════════════════════════════════
+   STORYBOOK DARK SHELL EXTRAS
+══════════════════════════════════ */
+.dark-preview .section-label { color: rgba(255,255,255,.35); }
+
+/* Label helpers in shell */
+.comp-label {
+  font-size: 9px;
+  color: #333;
+  text-align: center;
+  margin-top: 6px;
+  letter-spacing: .4px;
+}
+.comp-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+}
+.token-chip {
+  font-size: 10px;
+  background: #111;
+  color: #666;
+  padding: 3px 8px;
+  border-radius: 4px;
+  border: 1px solid #1e1e1e;
+}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- ════════ SIDEBAR ════════ -->
+  <nav class="sb-nav">
+    <div class="sb-logo">
+      <div class="mark">EthioXplore</div>
+      <div class="sub">Component Library</div>
+      <div class="sb-dots">
+        <span style="background:#0B3D2E;"></span>
+        <span style="background:#D4A017;"></span>
+        <span style="background:#1FA78A;"></span>
+      </div>
+    </div>
+
+    <div class="sb-section">Foundations</div>
+    <a class="sb-item" href="#tokens">Design Tokens</a>
+
+    <div class="sb-section">Atoms</div>
+    <a class="sb-item active" href="#buttons">Button <span class="sb-count">7</span></a>
+    <a class="sb-item" href="#badges">Badge <span class="sb-count">6</span></a>
+    <a class="sb-item" href="#chips">Chip / Filter <span class="sb-count">5</span></a>
+    <a class="sb-item" href="#rating">Rating <span class="sb-count">2</span></a>
+    <a class="sb-item" href="#toggle">Toggle</a>
+    <a class="sb-item" href="#avatar">Avatar</a>
+
+    <div class="sb-section">Inputs</div>
+    <a class="sb-item" href="#textinput">TextInput <span class="sb-count">5</span></a>
+    <a class="sb-item" href="#datepicker">DatePicker</a>
+
+    <div class="sb-section">Containers</div>
+    <a class="sb-item" href="#cards">Card <span class="sb-count">4</span></a>
+    <a class="sb-item" href="#listview">ListView</a>
+    <a class="sb-item" href="#statstrip">Stat Strip</a>
+    <a class="sb-item" href="#reviewcard">Review Card</a>
+
+    <div class="sb-section">Navigation</div>
+    <a class="sb-item" href="#appbar">AppBar</a>
+    <a class="sb-item" href="#tabbar">TabBar</a>
+    <a class="sb-item" href="#bottomnav">Bottom Nav</a>
+
+    <div class="sb-section">Overlays</div>
+    <a class="sb-item" href="#modal">Modal</a>
+    <a class="sb-item" href="#bottomsheet">BottomSheet</a>
+    <a class="sb-item" href="#toast">Toast / Alert</a>
+  </nav>
+
+  <!-- ════════ CONTENT ════════ -->
+  <main class="content">
+
+    <!-- Header -->
+    <div class="page-header">
+      <div>
+        <h1>EthioXplore UI</h1>
+        <p>18 components · 3 design tokens · Extracted from Figma / Prototype</p>
+      </div>
+      <span class="version-tag">v1.0.0 · Task F3</span>
+    </div>
+
+    <!-- Token Strip -->
+    <div class="tokens-strip" id="tokens">
+      <div class="tok"><div class="tok-swatch" style="background:#0B3D2E;"></div><span>--forest</span><span class="tok-hex">#0B3D2E</span></div>
+      <div class="tok"><div class="tok-swatch" style="background:#1FA78A;"></div><span>--teal</span><span class="tok-hex">#1FA78A</span></div>
+      <div class="tok"><div class="tok-swatch" style="background:#D4A017;"></div><span>--gold</span><span class="tok-hex">#D4A017</span></div>
+      <div class="tok"><div class="tok-swatch" style="background:#F5EFE6;border:1px solid #333;"></div><span>--cream</span><span class="tok-hex">#F5EFE6</span></div>
+      <div class="tok"><div class="tok-swatch" style="background:#0D1117;"></div><span>--charcoal</span><span class="tok-hex">#0D1117</span></div>
+      <div class="tok"><div class="tok-swatch" style="background:#e6f7f0;border:1px solid #333;"></div><span>--forest-light</span></div>
+      <div class="tok"><div class="tok-swatch" style="background:'Playfair Display';width:40px;background:#111;border:1px solid #222;"></div><span style="font-family:'Playfair Display',serif;color:#ccc;font-size:11px;">Playfair Display</span></div>
+      <div class="tok"><div style="font-family:'DM Sans',sans-serif;color:#ccc;font-size:11px;">DM Sans</div></div>
+    </div>
+
+    <!-- ════ C1: BUTTONS ════ -->
+    <div class="comp-section" id="buttons">
+      <div class="section-head">
+        <h2>Button</h2>
+        <span class="tag">C1</span>
+      </div>
+      <p class="section-desc">
+        7 variants: <code>btn-primary</code>, <code>btn-secondary</code>, <code>btn-ghost</code>, <code>btn-gold</code>, <code>btn-danger</code>, <code>btn-icon</code>, <code>btn-loading</code>.
+        Sizes: <code>btn-sm</code> / default / <code>btn-lg</code>. Add <code>btn-full</code> for full width.
+      </p>
+
+      <div class="preview-box">
+        <div class="comp-col">
+          <button class="btn btn-primary">Plan My Trip</button>
+          <div class="comp-label">primary</div>
+        </div>
+        <div class="comp-col">
+          <button class="btn btn-secondary">Save Destination</button>
+          <div class="comp-label">secondary</div>
+        </div>
+        <div class="comp-col">
+          <button class="btn btn-ghost">Learn More</button>
+          <div class="comp-label">ghost</div>
+        </div>
+        <div class="comp-col">
+          <button class="btn btn-gold">Book Now</button>
+          <div class="comp-label">gold / CTA</div>
+        </div>
+        <div class="comp-col">
+          <button class="btn btn-danger">Sign Out</button>
+          <div class="comp-label">danger</div>
+        </div>
+      </div>
+
+      <div class="preview-box dark">
+        <div class="comp-col">
+          <button class="btn-icon">🔍</button>
+          <div class="comp-label" style="color:rgba(255,255,255,.3);">icon-btn</div>
+        </div>
+        <div class="comp-col">
+          <button class="btn-icon">🔖</button>
+          <div class="comp-label" style="color:rgba(255,255,255,.3);">save</div>
+        </div>
+        <div class="comp-col">
+          <button class="btn-icon">←</button>
+          <div class="comp-label" style="color:rgba(255,255,255,.3);">back</div>
+        </div>
+        <div class="comp-col" style="margin-left:auto;">
+          <button class="btn btn-primary btn-loading">Loading</button>
+          <div class="comp-label" style="color:rgba(255,255,255,.3);">loading</div>
+        </div>
+        <div class="comp-col">
+          <button class="btn btn-primary btn-disabled">Disabled</button>
+          <div class="comp-label" style="color:rgba(255,255,255,.3);">disabled</div>
+        </div>
+      </div>
+
+      <div class="preview-box">
+        <div style="display:flex;gap:7px;">
+          <button class="btn btn-primary btn-sm">Small</button>
+          <button class="btn btn-primary">Default</button>
+          <button class="btn btn-primary btn-lg">Large</button>
+        </div>
+      </div>
+
+      <table class="prop-table">
+        <tr><th>Prop / Class</th><th>Type</th><th>Default</th><th>Description</th></tr>
+        <tr><td><code>btn-primary</code></td><td>class</td><td>—</td><td>Forest green filled button</td></tr>
+        <tr><td><code>btn-secondary</code></td><td>class</td><td>—</td><td>White bg, forest border</td></tr>
+        <tr><td><code>btn-ghost</code></td><td>class</td><td>—</td><td>Transparent, forest text</td></tr>
+        <tr><td><code>btn-gold</code></td><td>class</td><td>—</td><td>Gold fill, primary CTA</td></tr>
+        <tr><td><code>btn-sm / btn-lg</code></td><td>class</td><td>default</td><td>Size modifier</td></tr>
+        <tr><td><code>btn-full</code></td><td>class</td><td>—</td><td>width: 100%</td></tr>
+        <tr><td><code>btn-loading</code></td><td>class</td><td>—</td><td>Shows spinner, disables click</td></tr>
+      </table>
+    </div>
+
+    <!-- ════ C2: BADGE ════ -->
+    <div class="comp-section" id="badges">
+      <div class="section-head"><h2>Badge</h2><span class="tag">C2</span></div>
+      <p class="section-desc">Small status labels. Used on cards, list items, profile pills. Classes: <code>badge-gold</code>, <code>badge-green</code>, <code>badge-teal</code>, <code>badge-danger</code>, <code>badge-neutral</code>, <code>badge-forest</code>.</p>
+      <div class="preview-box">
+        <span class="badge badge-gold">Featured</span>
+        <span class="badge badge-green">Heritage</span>
+        <span class="badge badge-teal">Open Now</span>
+        <span class="badge badge-danger">Closing Soon</span>
+        <span class="badge badge-neutral">Cultural</span>
+        <span class="badge badge-forest">UNESCO</span>
+        <span class="badge badge-gold badge-dot">Trending</span>
+        <span class="badge badge-teal badge-dot">Live</span>
+      </div>
+      <table class="prop-table">
+        <tr><th>Class</th><th>Use case</th></tr>
+        <tr><td><code>badge-gold</code></td><td>Featured, Premium, Trending</td></tr>
+        <tr><td><code>badge-green</code></td><td>Heritage, Cultural, Nature</td></tr>
+        <tr><td><code>badge-teal</code></td><td>Open, Available, Live</td></tr>
+        <tr><td><code>badge-danger</code></td><td>Closing, Alert, Required</td></tr>
+        <tr><td><code>badge-forest</code></td><td>UNESCO, Verified, Primary tag</td></tr>
+        <tr><td><code>badge-dot</code></td><td>Adds colored dot prefix</td></tr>
+      </table>
+    </div>
+
+    <!-- ════ C3: CHIP ════ -->
+    <div class="comp-section" id="chips">
+      <div class="section-head"><h2>Chip / Filter</h2><span class="tag">C3</span></div>
+      <p class="section-desc">Horizontal filter pills used on Explore screen. Toggle between <code>chip-on</code> and <code>chip-off</code> states with JS. See also <code>chip-teal-on</code> and <code>chip-gold-on</code>.</p>
+      <div class="preview-box">
+        <div class="chip-row">
+          <span class="chip chip-on">All</span>
+          <span class="chip chip-off">Heritage</span>
+          <span class="chip chip-off">Adventure</span>
+          <span class="chip chip-off">Food</span>
+          <span class="chip chip-teal-on">Open Now</span>
+          <span class="chip chip-gold-on">Trending</span>
+          <span class="chip chip-off">Budget-friendly</span>
+          <span class="chip chip-off">Religious</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════ C4: RATING ════ -->
+    <div class="comp-section" id="rating">
+      <div class="section-head"><h2>Rating</h2><span class="tag">C4</span></div>
+      <p class="section-desc">Star rating — interactive (click to set) or display-only. Use <code>.star.on</code> / <code>.star.off</code>. Pair with <code>.rating-display</code> for score + count layout.</p>
+      <div class="preview-box">
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div>
+            <div style="font-size:10px;color:#888;margin-bottom:6px;">Display — 4.8 stars</div>
+            <div class="rating-display">
+              <div class="rating">
+                <span class="star on">★</span><span class="star on">★</span>
+                <span class="star on">★</span><span class="star on">★</span>
+                <span class="star half">★</span>
+              </div>
+              <span class="rating-score">4.8</span>
+              <span class="rating-count">(1,204 reviews)</span>
+            </div>
+          </div>
+          <div>
+            <div style="font-size:10px;color:#888;margin-bottom:6px;">Interactive — click to rate</div>
+            <div class="rating" id="interactive-rating">
+              <span class="star on" onclick="setRating(1)">★</span>
+              <span class="star on" onclick="setRating(2)">★</span>
+              <span class="star on" onclick="setRating(3)">★</span>
+              <span class="star off" onclick="setRating(4)">★</span>
+              <span class="star off" onclick="setRating(5)">★</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════ C5: TOGGLE ════ -->
+    <div class="comp-section" id="toggle">
+      <div class="section-head"><h2>Toggle</h2><span class="tag">C5</span></div>
+      <p class="section-desc">Used in Settings screen for feature switches. Click to toggle. Add <code>.on</code> class for active state.</p>
+      <div class="preview-box">
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <button class="toggle on" onclick="this.classList.toggle('on')"></button>
+            <span style="font-size:12px;color:#444;">Trip Reminders</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;">
+            <button class="toggle" onclick="this.classList.toggle('on')"></button>
+            <span style="font-size:12px;color:#444;">Offline Maps</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;">
+            <button class="toggle on" onclick="this.classList.toggle('on')"></button>
+            <span style="font-size:12px;color:#444;">XR Auto-Load</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════ C6: AVATAR ════ -->
+    <div class="comp-section" id="avatar">
+      <div class="section-head"><h2>Avatar</h2><span class="tag">C6</span></div>
+      <p class="section-desc">Initials-based avatars in 3 sizes and 3 brand colors. Pair with <code>.av-badge-pill</code> for membership tier.</p>
+      <div class="preview-box">
+        <div class="comp-col">
+          <div class="avatar avatar-sm avatar-forest">EA</div>
+          <div class="comp-label">sm</div>
+        </div>
+        <div class="comp-col">
+          <div class="avatar avatar-md avatar-teal">SM</div>
+          <div class="comp-label">md</div>
+        </div>
+        <div class="comp-col">
+          <div class="avatar avatar-lg avatar-gold">JK</div>
+          <div class="comp-label">lg</div>
+        </div>
+        <div class="comp-col" style="margin-left:20px;">
+          <div style="display:flex;flex-direction:column;align-items:flex-start;gap:4px;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <div class="avatar avatar-lg avatar-gold">EA</div>
+              <div>
+                <div style="font-size:13px;font-weight:600;color:var(--text-primary);">Elli A.</div>
+                <div style="font-size:10px;color:var(--text-muted);">elli@example.com</div>
+                <span class="av-badge-pill">Explorer Member</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════ C7: TEXT INPUT ════ -->
+    <div class="comp-section" id="textinput">
+      <div class="section-head"><h2>TextInput</h2><span class="tag">C7</span></div>
+      <p class="section-desc">5 states: default, focus, error, disabled, with-icon. Use <code>.field</code> wrapper for label + hint. Use <code>.input-wrap</code> for icon variants. Use <code>.search-input</code> on dark hero backgrounds.</p>
+
+      <div class="preview-box col">
+        <!-- Default -->
+        <div class="field" style="max-width:320px;">
+          <label>Full Name</label>
+          <input class="input" type="text" placeholder="Enter your name"/>
+          <span class="hint">As it appears on your passport</span>
+        </div>
+        <!-- With icon -->
+        <div class="field" style="max-width:320px;">
+          <label>Search Destinations</label>
+          <div class="input-wrap">
+            <span class="input-icon">🔍</span>
+            <input class="input" type="text" placeholder="Lalibela, Aksum, Harar…"/>
+          </div>
+        </div>
+        <!-- Error -->
+        <div class="field" style="max-width:320px;">
+          <label>Email Address</label>
+          <input class="input error" type="email" value="elli@" placeholder="your@email.com"/>
+          <span class="error-msg">Please enter a valid email address</span>
+        </div>
+        <!-- Disabled -->
+        <div class="field" style="max-width:320px;">
+          <label>Booking Reference</label>
+          <input class="input" type="text" value="ETX-2025-00441" disabled/>
+          <span class="hint">Auto-generated, cannot be changed</span>
+        </div>
+        <!-- Select -->
+        <div class="field" style="max-width:320px;">
+          <label>Travel Interests</label>
+          <select class="input select">
+            <option>Heritage & History</option>
+            <option>Food & Culture</option>
+            <option>Adventure</option>
+            <option>Religious Sites</option>
+          </select>
+        </div>
+        <!-- Textarea -->
+        <div class="field" style="max-width:320px;">
+          <label>Special Requests</label>
+          <textarea class="input textarea" placeholder="Any dietary needs, accessibility requirements..."></textarea>
+        </div>
+      </div>
+
+      <div class="preview-box dark" style="gap:8px;">
+        <div class="input-wrap" style="flex:1;">
+          <span class="input-icon" style="color:rgba(255,255,255,.4);">🔍</span>
+          <input class="search-input" type="text" placeholder="Search destinations, tours…" style="padding-left:36px;"/>
+        </div>
+        <button class="btn btn-gold btn-sm">Filter</button>
+      </div>
+    </div>
+
+    <!-- ════ C8: DATE PICKER ════ -->
+    <div class="comp-section" id="datepicker">
+      <div class="section-head"><h2>DatePicker</h2><span class="tag">C8</span></div>
+      <p class="section-desc">Calendar picker with forest header. Supports single date and date range. Click dates to select.</p>
+
+      <div class="preview-box">
+        <div class="datepicker-wrap">
+          <div class="dp-header">
+            <button class="dp-nav">‹</button>
+            <span class="dp-month">June 2025</span>
+            <button class="dp-nav">›</button>
+          </div>
+          <div class="dp-body">
+            <div class="dp-weekdays">
+              <span>Su</span><span>Mo</span><span>Tu</span><span>We</span>
+              <span>Th</span><span>Fr</span><span>Sa</span>
+            </div>
+            <div class="dp-days">
+              <span class="dp-day dp-other">26</span><span class="dp-day dp-other">27</span>
+              <span class="dp-day dp-other">28</span><span class="dp-day dp-other">29</span>
+              <span class="dp-day dp-other">30</span><span class="dp-day dp-other">31</span>
+              <span class="dp-day">1</span>
+              <span class="dp-day">2</span><span class="dp-day">3</span>
+              <span class="dp-day dp-today">4</span>
+              <span class="dp-day">5</span><span class="dp-day">6</span>
+              <span class="dp-day">7</span><span class="dp-day">8</span>
+              <span class="dp-day">9</span><span class="dp-day">10</span>
+              <span class="dp-day dp-in-range">11</span>
+              <span class="dp-day dp-in-range">12</span><span class="dp-day dp-in-range">13</span>
+              <span class="dp-day dp-in-range">14</span><span class="dp-day dp-in-range">15</span>
+              <span class="dp-day dp-selected">16</span><span class="dp-day">17</span>
+              <span class="dp-day">18</span><span class="dp-day">19</span>
+              <span class="dp-day">20</span><span class="dp-day">21</span>
+              <span class="dp-day">22</span><span class="dp-day">23</span><span class="dp-day">24</span>
+              <span class="dp-day">25</span><span class="dp-day">26</span>
+              <span class="dp-day">27</span><span class="dp-day">28</span>
+              <span class="dp-day">29</span><span class="dp-day">30</span>
+              <span class="dp-day dp-other">1</span>
+            </div>
+          </div>
+          <div style="padding:0 14px 12px;display:flex;gap:8px;">
+            <button class="btn btn-secondary btn-sm btn-full">Clear</button>
+            <button class="btn btn-primary btn-sm btn-full">Apply</button>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:8px;max-width:220px;width:100%;">
+          <div style="font-size:10px;color:#888;">Date Range Trigger</div>
+          <div class="date-range-row">
+            <div class="field" style="flex:1;">
+              <label>Check-in</label>
+              <input class="input date-range-input" type="text" value="Jun 16" readonly/>
+            </div>
+            <div style="align-self:flex-end;padding-bottom:10px;color:#888;">→</div>
+            <div class="field" style="flex:1;">
+              <label>Check-out</label>
+              <input class="input date-range-input" type="text" placeholder="Select" readonly/>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════ C9: CARDS ════ -->
+    <div class="comp-section" id="cards">
+      <div class="section-head"><h2>Card</h2><span class="tag">C9</span></div>
+      <p class="section-desc">4 card variants: Destination card (list view), Highlight card (feature bullet), XR Preview card (dark CTA), Review card.</p>
+
+      <div class="preview-box">
+        <!-- Destination Card -->
+        <div class="card dest-card">
+          <div class="card-thumb" style="background:linear-gradient(135deg,#c8e6c9,#a5d6a7);">
+            ⛪
+            <span class="badge badge-gold card-badge">Featured</span>
+          </div>
+          <div class="card-body">
+            <div class="card-title">Lalibela Churches</div>
+            <div class="card-tags">
+              <span class="card-tag">Heritage</span>
+              <span class="card-tag">UNESCO</span>
+            </div>
+            <div class="card-meta">
+              <span class="card-loc">📍 Amhara</span>
+              <span class="card-rating">★ 4.9</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card dest-card">
+          <div class="card-thumb" style="background:linear-gradient(135deg,#ffe0b2,#ffcc80);">
+            🕌
+            <span class="badge badge-teal card-badge">Open</span>
+          </div>
+          <div class="card-body">
+            <div class="card-title">Harar Old Town</div>
+            <div class="card-tags">
+              <span class="card-tag">Culture</span>
+              <span class="card-tag">Food</span>
+            </div>
+            <div class="card-meta">
+              <span class="card-loc">📍 Harari</span>
+              <span class="card-rating">★ 4.7</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Highlight + XR Cards -->
+      <div class="preview-box col">
+        <div class="hl-card">
+          <div class="hl-icon green">⛪</div>
+          <div>
+            <div class="hl-title">11 Rock-Hewn Churches</div>
+            <div class="hl-sub">Carved from single volcanic rock, 12th century CE. Active Orthodox pilgrimage site.</div>
+          </div>
+        </div>
+        <div class="hl-card">
+          <div class="hl-icon gold">📸</div>
+          <div>
+            <div class="hl-title">Best Photography Window</div>
+            <div class="hl-sub">6–8am before tour groups arrive. Carry a wide-angle lens.</div>
+          </div>
+        </div>
+        <div class="xr-card" style="max-width:100%;">
+          <div>
+            <div class="xr-title">🥽 Launch XR Preview</div>
+            <div class="xr-sub">Explore Lalibela in immersive 3D before you go</div>
+          </div>
+          <div class="xr-cta">Open XR →</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════ C10: LIST VIEW ════ -->
+    <div class="comp-section" id="listview">
+      <div class="section-head"><h2>ListView</h2><span class="tag">C10</span></div>
+      <p class="section-desc">Settings-style list rows. Combine <code>.list-view</code> wrapper with <code>.list-item</code> rows. Use <code>.toggle</code> or <code>.list-value</code> on the right.</p>
+      <div class="preview-box col">
+        <div class="list-view">
+          <div class="list-item">
+            <div class="list-icon" style="background:var(--gold-light);">💰</div>
+            <div class="list-text"><div class="lt">Budget Range</div><div class="ls">Used for itinerary &amp; hotel suggestions</div></div>
+            <div class="list-right"><span class="list-value">Mid-range</span><span>›</span></div>
+          </div>
+          <div class="list-item">
+            <div class="list-icon" style="background:var(--forest-light);">🌍</div>
+            <div class="list-text"><div class="lt">Display Language</div><div class="ls">App text and AI responses</div></div>
+            <div class="list-right"><span class="list-value">English</span><span>›</span></div>
+          </div>
+          <div class="list-item">
+            <div class="list-icon" style="background:var(--forest-light);">🔔</div>
+            <div class="list-text"><div class="lt">Trip Reminders</div><div class="ls">Check-in, flight, departure alerts</div></div>
+            <div class="list-right"><button class="toggle on" onclick="this.classList.toggle('on')"></button></div>
+          </div>
+          <div class="list-item">
+            <div class="list-icon" style="background:var(--teal-light);">🌙</div>
+            <div class="list-text"><div class="lt">Dark Mode</div><div class="ls">Appearance setting</div></div>
+            <div class="list-right"><span class="list-value">System</span><span>›</span></div>
+          </div>
+          <div class="list-item" style="border-bottom:none;">
+            <div class="list-icon" style="background:var(--danger-bg);">🚪</div>
+            <div class="list-text"><div class="lt" style="color:var(--danger);">Sign Out</div><div class="ls">You'll need to log back in</div></div>
+            <div class="list-right"><span>›</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════ C11: STAT STRIP ════ -->
+    <div class="comp-section" id="statstrip">
+      <div class="section-head"><h2>Stat Strip</h2><span class="tag">C11</span></div>
+      <p class="section-desc">3-column grid of destination stats. Sits below the detail hero image.</p>
+      <div class="preview-box col">
+        <div class="stat-strip">
+          <div class="stat-cell"><div class="stat-value">4.9★</div><div class="stat-label">Rating</div></div>
+          <div class="stat-cell"><div class="stat-value">2–3 days</div><div class="stat-label">Best Stay</div></div>
+          <div class="stat-cell"><div class="stat-value">~$50</div><div class="stat-label">Entry</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════ C12: REVIEW CARD ════ -->
+    <div class="comp-section" id="reviewcard">
+      <div class="section-head"><h2>Review Card</h2><span class="tag">C12</span></div>
+      <p class="section-desc">User-generated review with avatar initials, name, date, star rating, and review body.</p>
+      <div class="preview-box col">
+        <div class="review-card">
+          <div class="review-top">
+            <div class="reviewer-avatar" style="background:#1a5c42;">SM</div>
+            <div><div class="reviewer-name">Sara M.</div><div class="reviewer-date">March 2025</div></div>
+            <div class="review-stars">★★★★★</div>
+          </div>
+          <div class="review-text">Genuinely speechless. Standing inside Bete Giyorgis at sunrise with monks chanting — no photo does it justice. Give yourself a full day.</div>
+        </div>
+        <div class="review-card">
+          <div class="review-top">
+            <div class="reviewer-avatar" style="background:#7B3F00;">JK</div>
+            <div><div class="reviewer-name">James K.</div><div class="reviewer-date">Feb 2025</div></div>
+            <div class="review-stars">★★★★☆</div>
+          </div>
+          <div class="review-text">The XR preview in this app helped me understand the layout before arriving. Highly recommend using it before you go.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════ C13: APP BAR ════ -->
+    <div class="comp-section" id="appbar">
+      <div class="section-head"><h2>AppBar</h2><span class="tag">C13</span></div>
+      <p class="section-desc">Top navigation bar in forest green. Includes status bar area padding at top, title, subtitle, and right actions.</p>
+      <div class="preview-box charcoal" style="padding:0;border-radius:12px;overflow:hidden;">
+        <div style="width:100%;">
+          <div class="app-bar">
+            <div>
+              <div class="bar-title">Explore Ethiopia</div>
+              <div class="bar-sub">148 destinations · Addis Ababa</div>
+            </div>
+            <div class="bar-actions">
+              <button class="btn-icon">🔔</button>
+              <button class="btn-icon">👤</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════ C14: TAB BAR ════ -->
+    <div class="comp-section" id="tabbar">
+      <div class="section-head"><h2>TabBar</h2><span class="tag">C14</span></div>
+      <p class="section-desc">Horizontal content tabs, gold active underline. Used on destination detail screen (Overview, Map, Tips, Reviews).</p>
+      <div class="preview-box" style="padding:0;flex-direction:column;overflow:hidden;border-radius:12px;">
+        <div class="tab-bar">
+          <div class="tab-item active">Overview</div>
+          <div class="tab-item">Map</div>
+          <div class="tab-item">Tips</div>
+          <div class="tab-item">Reviews</div>
+        </div>
+        <div style="padding:16px;font-size:12px;color:#888;background:var(--page-bg);">Tab content goes here…</div>
+      </div>
+    </div>
+
+    <!-- ════ C15: BOTTOM NAV ════ -->
+    <div class="comp-section" id="bottomnav">
+      <div class="section-head"><h2>Bottom Navigation</h2><span class="tag">C15</span></div>
+      <p class="section-desc">5-item bottom nav bar. Active item label turns forest green. Notification dot on Bookings.</p>
+      <div class="preview-box" style="padding:0;flex-direction:column;overflow:hidden;border-radius:12px;gap:0;">
+        <div style="background:var(--page-bg);padding:20px;font-size:11px;color:#aaa;text-align:center;">App content area</div>
+        <div class="bottom-nav">
+          <div class="bnav-item active">
+            <span class="bnav-icon">🏠</span>
+            <span class="bnav-label" style="color:var(--forest);">Explore</span>
+          </div>
+          <div class="bnav-item">
+            <span class="bnav-icon">🗺</span>
+            <span class="bnav-label">Planner</span>
+          </div>
+          <div class="bnav-item">
+            <div class="bnav-icon-wrap">
+              <span class="bnav-icon">📅</span>
+              <span class="bnav-dot"></span>
+            </div>
+            <span class="bnav-label">Bookings</span>
+          </div>
+          <div class="bnav-item">
+            <span class="bnav-icon">🌐</span>
+            <span class="bnav-label">Translate</span>
+          </div>
+          <div class="bnav-item">
+            <span class="bnav-icon">👤</span>
+            <span class="bnav-label">Profile</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════ C16: MODAL ════ -->
+    <div class="comp-section" id="modal">
+      <div class="section-head"><h2>Modal</h2><span class="tag">C16</span></div>
+      <p class="section-desc">Centered overlay dialog. Use <code>.modal-backdrop</code> for full-screen + <code>.modal</code> for the dialog box. Forest green header, white body, sticky footer actions.</p>
+      <div class="preview-box">
+        <div class="modal-preview" style="width:100%;">
+          <div class="modal">
+            <div class="modal-header">
+              <span class="modal-title">Book Lalibela Tour</span>
+              <button class="modal-close">✕</button>
+            </div>
+            <div class="modal-body">
+              <div class="field">
+                <label>Select Date</label>
+                <input class="input" type="text" value="Jun 16, 2025" readonly/>
+              </div>
+              <div class="field" style="margin-top:10px;">
+                <label>Number of Guests</label>
+                <select class="input select">
+                  <option>1 Adult</option>
+                  <option>2 Adults</option>
+                  <option>Family (2+2)</option>
+                </select>
+              </div>
+              <div style="margin-top:12px;padding:10px 12px;background:var(--forest-light);border-radius:var(--r-md);font-size:11px;color:var(--forest);">
+                <strong>Total: $70 USD</strong> · Entry $50 + Guide $20
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button class="btn btn-secondary btn-full btn-sm">Cancel</button>
+              <button class="btn btn-gold btn-full btn-sm">Confirm Booking</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════ C17: BOTTOM SHEET ════ -->
+    <div class="comp-section" id="bottomsheet">
+      <div class="section-head"><h2>BottomSheet</h2><span class="tag">C17</span></div>
+      <p class="section-desc">Slides up from bottom of screen. Used for filters, quick-booking, share actions. Drag handle + header + scrollable body.</p>
+      <div class="preview-box" style="padding:0;flex-direction:column;border-radius:12px;overflow:hidden;gap:0;background:rgba(0,0,0,.3);">
+        <div style="padding:24px;font-size:11px;color:rgba(255,255,255,.3);text-align:center;background:rgba(0,0,0,.3);">Content behind sheet</div>
+        <div class="bottom-sheet">
+          <div class="bs-handle"></div>
+          <div class="bs-header">
+            <span class="bs-title">Filter Destinations</span>
+            <button class="btn btn-ghost btn-sm" style="color:var(--teal);">Reset</button>
+          </div>
+          <div class="bs-body">
+            <div class="section-label">Category</div>
+            <div class="chip-row" style="margin-bottom:14px;">
+              <span class="chip chip-on">All</span>
+              <span class="chip chip-off">Heritage</span>
+              <span class="chip chip-off">Adventure</span>
+              <span class="chip chip-off">Food</span>
+            </div>
+            <div class="section-label">Budget</div>
+            <div class="chip-row" style="margin-bottom:14px;">
+              <span class="chip chip-off">Budget</span>
+              <span class="chip chip-teal-on">Mid-range</span>
+              <span class="chip chip-off">Luxury</span>
+            </div>
+            <button class="btn btn-primary btn-full" style="margin-top:4px;">Apply Filters</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════ C18: TOAST / ALERT ════ -->
+    <div class="comp-section" id="toast">
+      <div class="section-head"><h2>Toast / Alert</h2><span class="tag">C18</span></div>
+      <p class="section-desc">Inline alerts and toast notifications. 4 variants matching semantic colors: success, warning, danger, info.</p>
+      <div class="preview-box col">
+        <div class="toast toast-success">
+          <span class="toast-icon">✅</span>
+          <div class="toast-text"><strong>Booking Confirmed</strong><span>Your Lalibela tour is booked for Jun 16 · Ref: ETX-00441</span></div>
+        </div>
+        <div class="toast toast-warning">
+          <span class="toast-icon">⚠️</span>
+          <div class="toast-text"><strong>Limited Availability</strong><span>Only 2 spots left for Jun 16. Book soon.</span></div>
+        </div>
+        <div class="toast toast-danger">
+          <span class="toast-icon">❌</span>
+          <div class="toast-text"><strong>Payment Failed</strong><span>Your Chapa transaction could not be processed. Try again.</span></div>
+        </div>
+        <div class="toast toast-info">
+          <span class="toast-icon">ℹ️</span>
+          <div class="toast-text"><strong>Amharic Translation Ready</strong><span>Tap any text to translate it to English.</span></div>
+        </div>
+      </div>
+    </div>
+
+  </main><!-- /content -->
+</div><!-- /shell -->
+
+<script>
+/* ── Sidebar active state on scroll ── */
+const sections = document.querySelectorAll('.comp-section, #tokens');
+const navItems = document.querySelectorAll('.sb-item');
+
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      navItems.forEach(n => n.classList.remove('active'));
+      const id = e.target.id;
+      const match = document.querySelector(`.sb-item[href="#${id}"]`);
+      if (match) match.classList.add('active');
+    }
+  });
+}, { threshold: 0.3 });
+
+sections.forEach(s => observer.observe(s));
+
+/* ── Tab bar interaction ── */
+document.querySelectorAll('.tab-item').forEach(tab => {
+  tab.addEventListener('click', () => {
+    tab.closest('.tab-bar').querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+  });
+});
+
+/* ── Chip interaction ── */
+document.querySelectorAll('.chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    const row = chip.closest('.chip-row');
+    if (!row) return;
+    row.querySelectorAll('.chip').forEach(c => {
+      c.classList.remove('chip-on','chip-teal-on','chip-gold-on');
+      c.classList.add('chip-off');
+    });
+    chip.classList.remove('chip-off');
+    chip.classList.add('chip-on');
+  });
+});
+
+/* ── Rating interaction ── */
+function setRating(n) {
+  const stars = document.querySelectorAll('#interactive-rating .star');
+  stars.forEach((s, i) => {
+    s.className = 'star ' + (i < n ? 'on' : 'off');
+  });
+}
+
+/* ── Bottom nav ── */
+document.querySelectorAll('.bnav-item').forEach(item => {
+  item.addEventListener('click', () => {
+    item.closest('.bottom-nav').querySelectorAll('.bnav-item').forEach(i => i.classList.remove('active'));
+    item.classList.add('active');
+    const lbl = item.querySelector('.bnav-label');
+    item.closest('.bottom-nav').querySelectorAll('.bnav-label').forEach(l => l.style.color = '');
+    if (lbl) lbl.style.color = 'var(--forest)';
+  });
+});
+
+/* ── DatePicker days ── */
+document.querySelectorAll('.dp-day:not(.dp-other):not(.dp-disabled)').forEach(d => {
+  d.addEventListener('click', () => {
+    document.querySelectorAll('.dp-day').forEach(x => {
+      x.classList.remove('dp-selected','dp-in-range');
+    });
+    d.classList.add('dp-selected');
+  });
+});
+
+/* ── Smooth scroll for nav ── */
+document.querySelectorAll('.sb-item').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    const id = a.getAttribute('href').slice(1);
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+});
+</script>
+</body>
+</html>

@@ -16,6 +16,7 @@ import {
 import { Ionicons as Icon } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import { useCommunity } from '../../context/CommunityContext';
+import { Photos } from '../../constants/photos';
 
 const LOCATIONS = [
   'Lalibela, Ethiopia',
@@ -79,8 +80,8 @@ export default function ShareExperienceScreen({ navigation }: any) {
       id: Date.now().toString(),
       user: 'you',
       location,
-      avatar: 'https://picsum.photos/id/64/100/100',
-      image: images[0] || 'https://picsum.photos/id/1015/600/500',
+      avatar: Photos.traveller1,
+      image: images[0] || Photos.festival,
       images,
       caption: caption.trim(),
       likes: 0,
@@ -111,7 +112,7 @@ export default function ShareExperienceScreen({ navigation }: any) {
 
       <ScrollView contentContainerStyle={{ padding: 20 }}>
         <View style={styles.userRow}>
-          <Image source={{ uri: 'https://picsum.photos/id/64/100/100' }} style={styles.avatar} />
+          <Image source={{ uri: Photos.traveller1 }} style={styles.avatar} />
           <View>
             <Text style={[styles.username, { color: textColor }]}>you</Text>
             <Text style={[styles.userLocation, { color: subText }]}>{location}</Text>

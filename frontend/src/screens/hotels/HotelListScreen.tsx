@@ -24,6 +24,7 @@ import {
 import { Ionicons as Icon } from '@expo/vector-icons';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 
+import HotelCardSkeleton from '../../components/HotelCardSkeleton';
 import { RootStackParamList } from '../../navigation/AppNavigator';
 import { apiErrorMessage } from '../../services/api';
 import { listHotels } from '../../services/hotels';
@@ -55,6 +56,7 @@ export default function HotelListScreen({ navigation, route }: Props) {
   const [draftStay, setDraftStay] = useState<StaySearch>(stay);
   const [sort, setSort] = useState<HotelSearchParams['sort']>();
   const [maxPrice, setMaxPrice] = useState<number>();
+  const [search, setSearch] = useState(route.params?.search ?? '');
 
   const [hotels, setHotels] = useState<Hotel[]>([]);
   const [loading, setLoading] = useState(true);
@@ -74,12 +76,12 @@ export default function HotelListScreen({ navigation, route }: Props) {
   const load = useCallback(async () => {
     setError('');
     try {
-      setHotels(await listHotels({ ...stay, sort, maxPrice }));
+      setHotels(await listHotels({ ...stay, sort, maxPrice, search }));
     } catch (err) {
       setError(apiErrorMessage(err, 'Could not load hotels.'));
       setHotels([]);
     }
-  }, [stay, sort, maxPrice]);
+  }, [stay, sort, maxPrice, search]);
 
   useEffect(() => {
     let active = true;
@@ -136,6 +138,18 @@ export default function HotelListScreen({ navigation, route }: Props) {
         </View>
       </View>
 
+      {search ? (
+        <View style={styles.searchRow}>
+          <View style={styles.searchChip}>
+            <Icon name="search" size={14} color="#0A3D2B" />
+            <Text style={styles.searchChipText}>{search}</Text>
+            <TouchableOpacity onPress={() => setSearch('')} hitSlop={8}>
+              <Icon name="close" size={14} color="#0A3D2B" />
+            </TouchableOpacity>
+          </View>
+        </View>
+      ) : null}
+
       {/* Filter / Sort / Dates */}
       <View style={styles.filterRow}>
         <TouchableOpacity
@@ -168,9 +182,11 @@ export default function HotelListScreen({ navigation, route }: Props) {
       </View>
 
       {loading ? (
-        <View style={styles.centered}>
-          <ActivityIndicator size="large" color="#D9A32A" />
-        </View>
+        <ScrollView showsVerticalScrollIndicator={false}>
+          {[0, 1, 2].map((key) => (
+            <HotelCardSkeleton key={key} isDark={isDark} />
+          ))}
+        </ScrollView>
       ) : (
         <ScrollView
           showsVerticalScrollIndicator={false}
@@ -483,6 +499,18 @@ const styles = StyleSheet.create({
     borderRadius: 20,
   },
   filterText: { fontSize: 14, fontWeight: '500' },
+  searchRow: { paddingHorizontal: 20, marginBottom: 10 },
+  searchChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: 6,
+    backgroundColor: '#E8F5E9',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 16,
+  },
+  searchChipText: { color: '#0A3D2B', fontWeight: '600', fontSize: 13 },
 
   centered: { alignItems: 'center', justifyContent: 'center', paddingVertical: 60, gap: 12 },
   emptyText: { fontSize: 14, textAlign: 'center', paddingHorizontal: 40 },

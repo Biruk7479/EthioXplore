@@ -13,6 +13,7 @@ import {
   NativeSyntheticEvent,
 } from 'react-native';
 import { Ionicons as Icon } from '@expo/vector-icons';
+import { Photos } from '../../constants/photos';
 
 const { width } = Dimensions.get('window');
 const CARD_WIDTH = width - 40;
@@ -21,17 +22,17 @@ const featuredSlides = [
   {
     title: 'Ethiopia Discovery',
     subtitle: 'Addis Ababa, Lalibela, Axum & more',
-    image: 'https://picsum.photos/id/1015/800/500',
+    image: Photos.lalibela,
   },
   {
     title: 'Simien Mountains',
     subtitle: 'UNESCO World Heritage Site',
-    image: 'https://picsum.photos/id/1016/800/500',
+    image: Photos.simien,
   },
   {
     title: 'Lalibela Rock Churches',
     subtitle: 'Ancient Wonder of Ethiopia',
-    image: 'https://picsum.photos/id/870/800/500',
+    image: Photos.church,
   },
 ];
 
@@ -43,14 +44,15 @@ const quickActions = [
 ] as const;
 
 const destinations = [
-  { name: 'Axum', image: 'https://picsum.photos/id/1018/300/200' },
-  { name: 'Simien', image: 'https://picsum.photos/id/1019/300/200' },
-  { name: 'Bale', image: 'https://picsum.photos/id/1020/300/200' },
+  { name: 'Axum', image: Photos.axum },
+  { name: 'Simien', image: Photos.highlands },
+  { name: 'Bale', image: Photos.bale },
 ];
 
 const HomeScreen = ({ navigation }: any) => {
   const carouselRef = useRef<ScrollView>(null);
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [search, setSearch] = useState('');
 
   // Advance the featured carousel on a timer; dragging it updates currentIndex, so the timer
   // always continues from wherever the traveller left it.
@@ -99,9 +101,18 @@ const HomeScreen = ({ navigation }: any) => {
           <Icon name="search" size={20} color="#999" style={{ marginRight: 10 }} />
           <TextInput
             style={styles.searchInput}
-            placeholder="Search destinations, hotels, tours..."
+            placeholder="Search hotels by name or place…"
             placeholderTextColor="#999"
+            value={search}
+            onChangeText={setSearch}
+            returnKeyType="search"
+            onSubmitEditing={() => navigation.navigate('HotelList', { search: search.trim() })}
           />
+          {search ? (
+            <TouchableOpacity onPress={() => setSearch('')} hitSlop={8}>
+              <Icon name="close-circle" size={18} color="#999" />
+            </TouchableOpacity>
+          ) : null}
         </View>
 
         {/* Featured Carousel */}

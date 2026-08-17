@@ -5,6 +5,18 @@ export interface AuthUser {
   name: string;
   email: string;
   role: UserRole;
+  bio: string;
+  location: string;
+  phone: string;
+  avatarUrl: string | null;
+}
+
+export interface ProfileInput {
+  name?: string;
+  bio?: string;
+  location?: string;
+  phone?: string;
+  avatarUrl?: string | null;
 }
 
 export interface AuthResponse {

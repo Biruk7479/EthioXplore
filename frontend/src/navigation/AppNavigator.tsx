@@ -122,7 +122,7 @@ export type RootStackParamList = {
   Expenses: undefined;
   TripDocuments: undefined;
 
-  HotelList: { stay?: StaySearch } | undefined;
+  HotelList: { stay?: StaySearch; search?: string } | undefined;
   HotelDetail: { hotelId: string; hotelName?: string; stay: StaySearch };
   BookingConfirmed: { booking: Booking };
   PaymentMethods: { amount?: string; bookingData?: unknown } | undefined;

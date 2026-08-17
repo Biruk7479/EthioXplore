@@ -5,7 +5,6 @@
 
 import React, { useCallback, useState } from 'react';
 import {
-  Image,
   ScrollView,
   StyleSheet,
   Text,
@@ -15,6 +14,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
 
+import Avatar from '../../components/Avatar';
 import { colors } from '../../constants/colors';
 import { useTheme } from '../../hooks/useTheme';
 import { listMyBookings } from '../../services/bookings';
@@ -98,9 +98,11 @@ const ProfileScreen = ({ navigation }: any) => {
       </View>
 
       <View style={[styles.profileInfo, { backgroundColor: cardColor }]}>
-        <Image source={{ uri: 'https://picsum.photos/id/64/150/150' }} style={styles.avatar} />
+        <Avatar name={user?.name} imageUrl={user?.avatarUrl} size={110} />
         <Text style={[styles.name, { color: textColor }]}>{user?.name ?? 'Guest traveller'}</Text>
         <Text style={styles.location}>{user?.email ?? 'Sign in to sync your bookings'}</Text>
+        {user?.location ? <Text style={styles.location}>{user.location}</Text> : null}
+        {user?.bio ? <Text style={[styles.bio, { color: textColor }]}>{user.bio}</Text> : null}
 
         <View style={styles.stats}>
           <View style={styles.statItem}>
@@ -173,8 +175,8 @@ const styles = StyleSheet.create({
   headerTitle: { color: '#fff', fontSize: 22, fontWeight: 'bold' },
   editText: { color: '#fff', fontSize: 17, fontWeight: '600' },
 
-  profileInfo: { alignItems: 'center', paddingVertical: 40 },
-  avatar: { width: 110, height: 110, borderRadius: 55, marginBottom: 15 },
+  profileInfo: { alignItems: 'center', paddingVertical: 34, gap: 4 },
+  bio: { fontSize: 14, marginTop: 8, textAlign: 'center', paddingHorizontal: 30, opacity: 0.85 },
   name: { fontSize: 24, fontWeight: 'bold' },
   location: { color: '#888', fontSize: 15, marginTop: 4 },
   stats: { flexDirection: 'row', marginTop: 25, gap: 50 },

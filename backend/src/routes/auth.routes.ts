@@ -10,4 +10,10 @@ authRouter.post("/signup", authController.signup);
 authRouter.post("/register", authController.signup);
 authRouter.post("/login", authController.login);
 authRouter.get("/me", authenticateRequest, authController.me);
-authRouter.post("/staff", authenticateRequest, requireRoles([UserRole.SUPER_ADMIN]), authController.createStaffUser);
+authRouter.patch("/me", authenticateRequest, authController.updateMe);
+authRouter.post(
+  "/staff",
+  authenticateRequest,
+  requireRoles([UserRole.SUPER_ADMIN]),
+  authController.createStaffUser
+);

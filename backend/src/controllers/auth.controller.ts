@@ -36,6 +36,22 @@ export const authController = {
     res.status(200).json({ user });
   }),
 
+  updateMe: asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+    if (!req.auth) {
+      throw new HttpError("Authentication is required.", 401);
+    }
+
+    const user = await authService.updateProfile(req.auth.sub, {
+      name: req.body.name,
+      bio: req.body.bio,
+      location: req.body.location,
+      phone: req.body.phone,
+      avatarUrl: req.body.avatarUrl
+    });
+
+    res.status(200).json({ user });
+  }),
+
   createStaffUser: asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const role = req.body.role;
 

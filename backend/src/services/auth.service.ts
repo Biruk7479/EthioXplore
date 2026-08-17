@@ -7,6 +7,7 @@ import {
   RegisterInput,
   SafeUser,
   StoredUser,
+  UpdateProfileInput,
   UserRole
 } from "../models/user.model";
 import { HttpError } from "../utils/http-error";
@@ -20,6 +21,13 @@ interface LoginInput {
   password: string;
   ipAddress: string;
 }
+
+const emptyProfile = (): { bio: string; location: string; phone: string; avatarUrl: null } => ({
+  bio: "",
+  location: "",
+  phone: "",
+  avatarUrl: null
+});
 
 export class AuthService {
   constructor(
@@ -46,6 +54,7 @@ export class AuthService {
       email,
       passwordHash: await passwordService.hashPassword(password),
       role: UserRole.USER,
+      ...emptyProfile(),
       createdAt: now,
       updatedAt: now,
       lastLoginAt: now
@@ -104,6 +113,34 @@ export class AuthService {
     return this.toSafeUser(user);
   }
 
+  /** Updates the fields a traveller owns. Email and role are deliberately not editable here. */
+  async updateProfile(userId: string, input: UpdateProfileInput): Promise<SafeUser> {
+    const user = await this.userRepository.findById(userId);
+
+    if (!user) {
+      throw new HttpError("User not found.", 404);
+    }
+
+    const updated: StoredUser = {
+      ...user,
+      name: input.name === undefined ? user.name : this.validateName(input.name),
+      bio: input.bio === undefined ? user.bio : this.validateProfileText(input.bio, "Bio", 200),
+      location:
+        input.location === undefined
+          ? user.location
+          : this.validateProfileText(input.location, "Location", 80),
+      phone:
+        input.phone === undefined ? user.phone : this.validateProfileText(input.phone, "Phone", 30),
+      avatarUrl:
+        input.avatarUrl === undefined ? user.avatarUrl : this.validateAvatarUrl(input.avatarUrl),
+      updatedAt: new Date().toISOString()
+    };
+
+    await this.userRepository.update(updated);
+
+    return this.toSafeUser(updated);
+  }
+
   async createPrivilegedUser(input: CreatePrivilegedUserInput): Promise<SafeUser> {
     await this.ensureSeededSuperAdmin();
 
@@ -127,6 +164,7 @@ export class AuthService {
       email,
       passwordHash: await passwordService.hashPassword(password),
       role: input.role,
+      ...emptyProfile(),
       createdAt: now,
       updatedAt: now,
       lastLoginAt: null
@@ -171,6 +209,7 @@ export class AuthService {
       email: normalizedEmail,
       passwordHash: await passwordService.hashPassword(env.superAdminPassword),
       role: UserRole.SUPER_ADMIN,
+      ...emptyProfile(),
       createdAt: now,
       updatedAt: now,
       lastLoginAt: null
@@ -192,7 +231,49 @@ export class AuthService {
 
   private toSafeUser(user: StoredUser): SafeUser {
     const { passwordHash: _passwordHash, ...safeUser } = user;
-    return safeUser;
+
+    // Accounts created before profiles existed have no such fields on disk.
+    return {
+      ...safeUser,
+      bio: user.bio ?? "",
+      location: user.location ?? "",
+      phone: user.phone ?? "",
+      avatarUrl: user.avatarUrl ?? null
+    };
+  }
+
+  private validateProfileText(value: unknown, label: string, max: number): string {
+    if (value === null || value === undefined) {
+      return "";
+    }
+
+    if (typeof value !== "string") {
+      throw new HttpError(`${label} must be text.`, 400);
+    }
+
+    const text = value.trim();
+
+    if (text.length > max) {
+      throw new HttpError(`${label} must be at most ${max} characters long.`, 400);
+    }
+
+    return text;
+  }
+
+  private validateAvatarUrl(value: unknown): string | null {
+    if (value === null || value === undefined || value === "") {
+      return null;
+    }
+
+    if (
+      typeof value !== "string" ||
+      !/^https?:\/\/\S+$/i.test(value.trim()) ||
+      value.length > 500
+    ) {
+      throw new HttpError("Avatar URL must be a valid http(s) link.", 400);
+    }
+
+    return value.trim();
   }
 
   private validateName(value: string): string {

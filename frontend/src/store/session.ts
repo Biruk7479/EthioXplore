@@ -1,8 +1,14 @@
 import { create } from 'zustand';
 
 import { loadToken } from '../services/api';
-import { fetchMe, login as loginRequest, logout as logoutRequest, register as registerRequest } from '../services/auth';
-import { AuthUser } from '../services/types';
+import {
+  fetchMe,
+  login as loginRequest,
+  logout as logoutRequest,
+  register as registerRequest,
+  updateProfile as updateProfileRequest,
+} from '../services/auth';
+import { AuthUser, ProfileInput } from '../services/types';
 
 type SessionStatus = 'restoring' | 'signedIn' | 'signedOut';
 
@@ -14,6 +20,7 @@ interface SessionState {
   signIn: (email: string, password: string) => Promise<AuthUser>;
   signUp: (name: string, email: string, password: string) => Promise<AuthUser>;
   signOut: () => Promise<void>;
+  updateProfile: (input: ProfileInput) => Promise<AuthUser>;
 }
 
 export const useSession = create<SessionState>((set) => ({
@@ -48,6 +55,12 @@ export const useSession = create<SessionState>((set) => ({
 
   signUp: async (name, email, password) => {
     const { user } = await registerRequest(name, email, password);
+    set({ user, status: 'signedIn' });
+    return user;
+  },
+
+  updateProfile: async (input) => {
+    const user = await updateProfileRequest(input);
     set({ user, status: 'signedIn' });
     return user;
   },

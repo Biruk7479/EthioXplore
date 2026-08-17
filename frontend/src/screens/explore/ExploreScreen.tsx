@@ -11,6 +11,7 @@ import {
   useColorScheme,
 } from 'react-native';
 import { Ionicons as Icon } from '@expo/vector-icons';
+import { Photos } from '../../constants/photos';
 
 const categories = ['All', 'Heritage', 'Nature', 'Culture', 'Adventure'];
 
@@ -20,7 +21,7 @@ const destinations = [
     name: 'Rock-Hewn Churches of Lalibela',
     region: 'Amhara Region · Heritage',
     rating: 4.9,
-    image: 'https://picsum.photos/id/1015/800/500',
+    image: Photos.lalibela,
     tag: 'UNESCO',
   },
   {
@@ -28,7 +29,7 @@ const destinations = [
     name: 'Simien Mountains National Park',
     region: 'Gondar, Amhara · Wildlife',
     rating: 4.8,
-    image: 'https://picsum.photos/id/1016/800/500',
+    image: Photos.simien,
     tag: 'Nature',
   },
   {
@@ -36,7 +37,7 @@ const destinations = [
     name: 'Axum Obelisks',
     region: 'Tigray · Heritage',
     rating: 4.7,
-    image: 'https://picsum.photos/id/1018/800/500',
+    image: Photos.axum,
     tag: 'Heritage',
   },
   {
@@ -44,7 +45,7 @@ const destinations = [
     name: 'Lake Tana Monasteries',
     region: 'Bahir Dar · Culture',
     rating: 4.6,
-    image: 'https://picsum.photos/id/1019/800/500',
+    image: Photos.danakil,
     tag: 'Culture',
   },
 ];
