@@ -114,11 +114,12 @@ export default function XRHubScreen({ navigation }: any) {
         </TouchableOpacity>
       </View>
 
-      {/* Filters */}
+      {/* Filters. Fixed to its own height so the grid below doesn't render on top of it. */}
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.filters}
+        style={styles.filtersScroll}
       >
         {filters.map((f) => (
           <TouchableOpacity
@@ -216,6 +217,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
+  filtersScroll: { flexGrow: 0, flexShrink: 0 },
   filters: { paddingHorizontal: 16, paddingBottom: 12, gap: 8 },
   filterChip: {
     paddingHorizontal: 14,

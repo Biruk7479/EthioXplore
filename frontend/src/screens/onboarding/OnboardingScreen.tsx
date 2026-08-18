@@ -35,11 +35,17 @@ const OnboardingScreen = ({ navigation }: any) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const swiperRef = useRef<FlatList<Slide>>(null);
 
+  const goToSlide = (index: number) => {
+    const clamped = Math.max(0, Math.min(index, slides.length - 1));
+    swiperRef.current?.scrollToIndex({ index: clamped, animated: true });
+    setCurrentIndex(clamped);
+  };
+
   const handleNext = () => {
     if (currentIndex === slides.length - 1) {
       navigation.navigate('Login');
     } else {
-      swiperRef.current?.scrollToIndex({ index: currentIndex + 1 });
+      goToSlide(currentIndex + 1);
     }
   };
 
@@ -51,6 +57,15 @@ const OnboardingScreen = ({ navigation }: any) => {
     const nextIndex = Math.round(event.nativeEvent.contentOffset.x / width);
     setCurrentIndex(nextIndex);
   };
+
+  // Each slide is exactly one screen wide, so scroll position for any index is
+  // known up front — scrollToIndex needs this or it silently fails to scroll
+  // before the list has measured its children (the bug behind "Next" not moving).
+  const getItemLayout = (_: ArrayLike<Slide> | null | undefined, index: number) => ({
+    length: width,
+    offset: width * index,
+    index,
+  });
 
   return (
     <View style={styles.container}>
@@ -67,6 +82,11 @@ const OnboardingScreen = ({ navigation }: any) => {
         bounces={false}
         keyExtractor={(item) => String(item.id)}
         onMomentumScrollEnd={handleScrollEnd}
+        getItemLayout={getItemLayout}
+        onScrollToIndexFailed={({ index }) => {
+          // Fallback if a scroll is requested before layout is ready.
+          setTimeout(() => swiperRef.current?.scrollToIndex({ index, animated: true }), 50);
+        }}
         renderItem={({ item }) => (
           <View style={styles.slide}>
             <Image source={item.image} style={styles.image} />
@@ -84,10 +104,19 @@ const OnboardingScreen = ({ navigation }: any) => {
       <View style={styles.bottomContainer}>
         <View style={styles.dotsContainer}>
           {slides.map((_, index) => (
-            <View
+            <TouchableOpacity
               key={index}
-              style={[styles.dot, { backgroundColor: index === currentIndex ? colors.primary : '#ccc' }]}
-            />
+              onPress={() => goToSlide(index)}
+              hitSlop={{ top: 10, bottom: 10, left: 6, right: 6 }}
+              style={styles.dotTouchTarget}
+            >
+              <View
+                style={[
+                  styles.dot,
+                  index === currentIndex ? styles.dotActive : styles.dotInactive,
+                ]}
+              />
+            </TouchableOpacity>
           ))}
         </View>
 
@@ -123,7 +152,10 @@ const styles = StyleSheet.create({
 
   bottomContainer: { paddingHorizontal: 30, paddingBottom: 60, alignItems: 'center' },
   dotsContainer: { flexDirection: 'row', justifyContent: 'center', marginBottom: 30 },
-  dot: { width: 10, height: 10, borderRadius: 5, marginHorizontal: 6 },
+  dotTouchTarget: { padding: 4 },
+  dot: { height: 10, borderRadius: 5 },
+  dotActive: { width: 24, backgroundColor: colors.primary },
+  dotInactive: { width: 10, backgroundColor: '#D8D8D8' },
 
   nextButton: {
     backgroundColor: '#0A3D2B',

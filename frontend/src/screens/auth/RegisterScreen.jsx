@@ -77,7 +77,20 @@ export default function RegisterScreen({ navigation }) {
       // Account created and token stored; land on the home the account's role gets.
       navigation.reset({ index: 0, routes: [{ name: homeRouteFor(user) }] });
     } catch (err) {
-      setEmailErr(apiErrorMessage(err, 'Registration failed. Try again.'));
+      const message = apiErrorMessage(err, 'Registration failed. Try again.');
+      // The backend reports one message for whichever field failed (e.g. a weak
+      // password) — route it to that field instead of always blaming the email,
+      // so the traveller isn't told to fix a field that was already fine.
+      const lower = message.toLowerCase();
+      if (lower.includes('name')) {
+        setNameErr(message);
+      } else if (lower.includes('password')) {
+        setPassErr(message);
+      } else if (lower.includes('email') || lower.includes('account')) {
+        setEmailErr(message);
+      } else {
+        setEmailErr(message);
+      }
     } finally {
       setLoading(false);
     }

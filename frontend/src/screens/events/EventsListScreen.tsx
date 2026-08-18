@@ -75,11 +75,12 @@ export default function EventsListScreen({ navigation }: any) {
         </View>
       </View>
 
-      {/* Categories */}
+      {/* Categories. Fixed to its own height so the list below doesn't render on top of it. */}
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.categories}
+        style={styles.categoriesScroll}
       >
         {categories.map((cat) => (
           <TouchableOpacity
@@ -179,6 +180,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   searchInput: { flex: 1, fontSize: 14, color: '#333' },
+  categoriesScroll: { flexGrow: 0, flexShrink: 0 },
   categories: { paddingHorizontal: 16, paddingVertical: 14, gap: 8 },
   catChip: {
     paddingHorizontal: 16,

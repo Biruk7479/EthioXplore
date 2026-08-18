@@ -79,6 +79,13 @@ export default function ExploreScreen({ navigation }: any) {
 
       {/* Green Header */}
       <View style={styles.header}>
+        <TouchableOpacity
+          style={styles.backBtn}
+          onPress={() => navigation.goBack()}
+          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+        >
+          <Icon name="arrow-back" size={22} color="#fff" />
+        </TouchableOpacity>
         <Text style={styles.headerTitle}>Discover Ethiopia</Text>
         <Text style={styles.headerSub}>Where will your story begin?</Text>
 
@@ -99,11 +106,14 @@ export default function ExploreScreen({ navigation }: any) {
         </View>
       </View>
 
-      {/* Categories */}
+      {/* Categories. flexGrow/flexShrink: 0 keeps this row sized to its own content —
+          without it, React Native Web lets a horizontal ScrollView collapse and the
+          vertical list below renders on top of it instead of underneath. */}
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.categories}
+        style={styles.categoriesScroll}
       >
         {categories.map((cat) => (
           <TouchableOpacity
@@ -167,6 +177,7 @@ const styles = StyleSheet.create({
     borderBottomLeftRadius: 24,
     borderBottomRightRadius: 24,
   },
+  backBtn: { marginBottom: 12 },
   headerTitle: { color: '#fff', fontSize: 26, fontWeight: '800' },
   headerSub: { color: 'rgba(255,255,255,0.8)', fontSize: 14, marginTop: 4, marginBottom: 16 },
   searchRow: { flexDirection: 'row', gap: 10 },
@@ -189,6 +200,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
+  categoriesScroll: { flexGrow: 0, flexShrink: 0 },
   categories: { paddingHorizontal: 16, paddingVertical: 16, gap: 8 },
   catChip: {
     paddingHorizontal: 16,

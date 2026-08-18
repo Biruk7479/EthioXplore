@@ -7,6 +7,7 @@ import HotelListScreen from '../screens/hotels/HotelListScreen';
 import MyTripsScreen from '../screens/trips/MyTripsScreen';
 import AIChatScreen from '../screens/bot/AIChatScreen';
 import ProfileScreen from '../screens/profile/ProfileScreen';
+import { useTheme } from '../hooks/useTheme';
 
 const Tab = createBottomTabNavigator();
 
@@ -20,18 +21,24 @@ const ICONS: Record<string, keyof typeof Ionicons.glyphMap> = {
 
 /** The traveller shell. Hotel admins land on AdminHome instead and never see these tabs. */
 export default function BottomTabNavigator() {
+  const { isDark } = useTheme();
+
+  const barBg = isDark ? '#12241C' : '#FFFFFF';
+  const inactiveColor = isDark ? '#7C8B84' : '#999999';
+
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
         headerShown: false,
         tabBarActiveTintColor: '#D9A32A',
-        tabBarInactiveTintColor: '#999',
+        tabBarInactiveTintColor: inactiveColor,
         tabBarStyle: {
           height: 65,
           paddingBottom: 8,
           paddingTop: 6,
           borderTopWidth: 0,
           elevation: 10,
+          backgroundColor: barBg,
         },
         tabBarIcon: ({ color, size }) => (
           <Ionicons name={ICONS[route.name] ?? 'ellipse'} size={size} color={color} />

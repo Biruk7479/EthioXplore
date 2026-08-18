@@ -36,23 +36,33 @@ export default function InputField({
   style = undefined,
 }) {
   const [hidden, setHidden] = useState(secureTextEntry);
+  const [focused, setFocused] = useState(false);
 
   return (
     <View style={[styles.wrapper, style]}>
       <View style={[
         styles.row,
         dark ? styles.rowDark : styles.rowLight,
+        focused && (dark ? styles.rowFocusedDark : styles.rowFocusedLight),
         error ? styles.rowError : null,
       ]}>
         {/* Grey circle icon placeholder — matches Figma exactly */}
         <View style={[styles.iconCircle, dark && styles.iconCircleDark]} />
 
         <TextInput
-          style={[styles.input, dark ? styles.inputDark : styles.inputLight]}
+          style={[
+            styles.input,
+            dark ? styles.inputDark : styles.inputLight,
+            // React Native Web draws its own blue focus ring by default, which
+            // clashes with the themed border below — this turns that off.
+            { outlineStyle: 'none', outlineWidth: 0 },
+          ]}
           placeholder={placeholder}
           placeholderTextColor={dark ? Colors.darkPlaceholder : Colors.textHint}
           value={value}
           onChangeText={onChangeText}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
           secureTextEntry={hidden}
           keyboardType={keyboardType}
           autoCapitalize={autoCapitalize}
@@ -90,9 +100,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 4,
     minHeight: 58,
+    borderWidth: 1.5,
+    borderColor: 'transparent',
   },
 
-  // Light mode input — solid light grey fill, no border
+  // Light mode input — solid light grey fill, no border until focused
   rowLight: {
     backgroundColor: '#EDEDED',
   },
@@ -102,8 +114,18 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.10)',
   },
 
+  // Consistent themed border on focus, same weight/radius as the resting state
+  // so the field doesn't jump — only the colour changes.
+  rowFocusedLight: {
+    borderColor: Colors.gold,
+    backgroundColor: '#F5F0E6',
+  },
+  rowFocusedDark: {
+    borderColor: Colors.gold,
+    backgroundColor: 'rgba(255,255,255,0.14)',
+  },
+
   rowError: {
-    borderWidth: 1.5,
     borderColor: Colors.danger,
   },
 

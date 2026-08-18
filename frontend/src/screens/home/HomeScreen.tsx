@@ -14,6 +14,8 @@ import {
 } from 'react-native';
 import { Ionicons as Icon } from '@expo/vector-icons';
 import { Photos } from '../../constants/photos';
+import { colors } from '../../constants/colors';
+import { useTheme } from '../../hooks/useTheme';
 
 const { width } = Dimensions.get('window');
 const CARD_WIDTH = width - 40;
@@ -50,9 +52,17 @@ const destinations = [
 ];
 
 const HomeScreen = ({ navigation }: any) => {
+  const { isDark } = useTheme();
   const carouselRef = useRef<ScrollView>(null);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [search, setSearch] = useState('');
+
+  const bg = isDark ? colors.darkBackground : colors.background;
+  const cardBg = isDark ? colors.darkCard : colors.card;
+  const textColor = isDark ? colors.darkText : colors.text;
+  const subText = isDark ? '#9A9A9A' : '#888888';
+  const searchBg = isDark ? colors.darkCard : '#F5F5F5';
+  const iconColor = isDark ? '#E8E8E8' : '#0A3D2B';
 
   // Advance the featured carousel on a timer; dragging it updates currentIndex, so the timer
   // always continues from wherever the traveller left it.
@@ -77,8 +87,8 @@ const HomeScreen = ({ navigation }: any) => {
   };
 
   return (
-    <View style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor="#092203" />
+    <View style={[styles.container, { backgroundColor: bg }]}>
+      <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} backgroundColor={bg} />
 
       <ScrollView showsVerticalScrollIndicator={false}>
         {/* Header */}
@@ -90,19 +100,19 @@ const HomeScreen = ({ navigation }: any) => {
               resizeMode="contain"
             />
             <View>
-              <Text style={styles.logoText}>EthioXplore</Text>
-              <Text style={styles.tagline}>Explore Ethiopia. Experience More.</Text>
+              <Text style={[styles.logoText, { color: isDark ? '#fff' : colors.primary }]}>EthioXplore</Text>
+              <Text style={[styles.tagline, { color: subText }]}>Explore Ethiopia. Experience More.</Text>
             </View>
           </View>
         </View>
 
         {/* Search Bar */}
-        <View style={styles.searchContainer}>
-          <Icon name="search" size={20} color="#999" style={{ marginRight: 10 }} />
+        <View style={[styles.searchContainer, { backgroundColor: searchBg }]}>
+          <Icon name="search" size={20} color={subText} style={{ marginRight: 10 }} />
           <TextInput
-            style={styles.searchInput}
+            style={[styles.searchInput, { color: textColor }]}
             placeholder="Search hotels by name or place…"
-            placeholderTextColor="#999"
+            placeholderTextColor={subText}
             value={search}
             onChangeText={setSearch}
             returnKeyType="search"
@@ -110,7 +120,7 @@ const HomeScreen = ({ navigation }: any) => {
           />
           {search ? (
             <TouchableOpacity onPress={() => setSearch('')} hitSlop={8}>
-              <Icon name="close-circle" size={18} color="#999" />
+              <Icon name="close-circle" size={18} color={subText} />
             </TouchableOpacity>
           ) : null}
         </View>
@@ -159,7 +169,7 @@ const HomeScreen = ({ navigation }: any) => {
         {/* Quick Actions */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>Quick Actions</Text>
+            <Text style={[styles.sectionTitle, { color: textColor }]}>Quick Actions</Text>
             <TouchableOpacity onPress={() => navigation.navigate('Explore')}>
                 <Text style={styles.viewAll}>View All</Text>
             </TouchableOpacity>
@@ -172,10 +182,10 @@ const HomeScreen = ({ navigation }: any) => {
                 style={styles.quickItem}
                 onPress={() => handleQuickAction(item.screen)}
               >
-                <View style={styles.quickIconBox}>
-                  <Icon name={item.icon} size={26} color="#0A3D2B" />
+                <View style={[styles.quickIconBox, { backgroundColor: cardBg }]}>
+                  <Icon name={item.icon} size={26} color={iconColor} />
                 </View>
-                <Text style={styles.quickLabel}>{item.title}</Text>
+                <Text style={[styles.quickLabel, { color: textColor }]}>{item.title}</Text>
               </TouchableOpacity>
             ))}
           </View>
@@ -183,7 +193,7 @@ const HomeScreen = ({ navigation }: any) => {
 
         {/* Popular Destinations */}
         <View style={[styles.section, { marginBottom: 30 }]}>
-          <Text style={styles.sectionTitle}>Popular Destinations</Text>
+          <Text style={[styles.sectionTitle, { color: textColor }]}>Popular Destinations</Text>
 
           <ScrollView
             horizontal
@@ -197,7 +207,7 @@ const HomeScreen = ({ navigation }: any) => {
                 onPress={() => navigation.navigate('Explore')}
               >
             <Image source={{ uri: item.image }} style={styles.destImage} />
-            <Text style={styles.destName}>{item.name}</Text>
+            <Text style={[styles.destName, { color: textColor }]}>{item.name}</Text>
             </TouchableOpacity>
             ))}
           </ScrollView>

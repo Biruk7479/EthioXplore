@@ -1,36 +1,35 @@
 /**
  * EthioXplore — SocialButtons
- * Three square rounded buttons: Google (G), Apple (  ), Facebook (f)
+ * Three square rounded buttons: Google, Facebook, Instagram — brand-coloured
+ * logo icons so each button is clearly identifiable (previously Apple rendered
+ * with no glyph at all and looked broken).
  * Light mode: white background with shadow
  * Dark mode: translucent green background
  */
 
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
-import { Colors, Radius, Fonts } from '../constants/tokens';
+import { View, TouchableOpacity, StyleSheet } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { Colors, Radius } from '../constants/tokens';
 
 const SOCIALS = [
-  { id: 'google',   label: 'G',  labelColor: '#000'     },
-  { id: 'apple',    label: '',  labelColor: '#000'     },
-  { id: 'facebook', label: 'f',  labelColor: '#1877F2'  },
+  { id: 'google', icon: 'logo-google', color: '#EA4335' },
+  { id: 'facebook', icon: 'logo-facebook', color: '#1877F2' },
+  { id: 'instagram', icon: 'logo-instagram', color: '#E1306C' },
 ];
 
 export default function SocialButtons({ dark = false, onPress = undefined }) {
   return (
     <View style={styles.row}>
-      {SOCIALS.map(({ id, label, labelColor }) => (
+      {SOCIALS.map(({ id, icon, color }) => (
         <TouchableOpacity
           key={id}
           style={[styles.btn, dark ? styles.btnDark : styles.btnLight]}
           onPress={() => onPress?.(id)}
           activeOpacity={0.8}
         >
-          <Text style={[
-            styles.label,
-            { color: dark ? '#fff' : labelColor },
-          ]}>
-            {label}
-          </Text>
+          {/* Brand colour stays constant across themes so each logo stays recognisable. */}
+          <Ionicons name={icon} size={28} color={color} />
         </TouchableOpacity>
       ))}
     </View>
@@ -47,12 +46,14 @@ const styles = StyleSheet.create({
   btn: {
     width: 70,
     height: 70,
-    borderRadius: 16,
+    borderRadius: Radius.lg,
     alignItems: 'center',
     justifyContent: 'center',
   },
   btnLight: {
     backgroundColor: Colors.surface,
+    borderWidth: 1,
+    borderColor: Colors.border,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.08,
@@ -61,9 +62,7 @@ const styles = StyleSheet.create({
   },
   btnDark: {
     backgroundColor: 'rgba(255,255,255,0.12)',
-  },
-  label: {
-    fontFamily: Fonts.bodySemiBold,
-    fontSize: 22,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.16)',
   },
 });

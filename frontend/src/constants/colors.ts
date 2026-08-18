@@ -3,9 +3,11 @@ export const colors = {
   accent: '#D9A32A',         // Golden
   secondary: '#2D6A4F',      // Secondary accent for onboarding CTA
   background: '#FFFFFF',
-  darkBackground: '#0A0A0A', // Pure Black for dark mode
+  // Matches the dark forest tone every other screen in the app already uses
+  // (hotels, events, trips, explore, admin) — was pure black and stood out.
+  darkBackground: '#0B1C14',
   card: '#FFFFFF',
-  darkCard: '#1C1C1E',       // Dark gray/black cards
+  darkCard: '#142A20',
   text: '#333333',
   darkText: '#F0F0F0',
   gray: '#666666',
