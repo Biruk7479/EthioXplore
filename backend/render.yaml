@@ -1,20 +1,27 @@
 # Render blueprint for the API. Deploy with: New → Blueprint → point at this repo.
 #
-# The store is JSON files, so the service runs as a single instance with a persistent disk.
-# Scaling past one instance would give each copy its own data; move to Postgres first.
+# Free plan: Render does not allow a persistent disk on the Free tier (attaching one forces a
+# paid plan and a payment method), so this runs without one. That means /data lives in the
+# container's own writable layer: it resets whenever the free service sleeps and wakes back up
+# (after ~15 min idle) or is redeployed. The demo hotels/events reseed automatically every time,
+# because seeding only runs when the store is empty — but anything a real visitor creates (an
+# account, a hotel, a booking) is lost at the next sleep cycle. Fine for a demo link, not for
+# real users. For real persistence, either add a paid disk back (see the commented block below)
+# or deploy to Fly.io instead (see fly.toml at the repo root), which has a real free volume.
 services:
   - type: web
     name: ethioxplore-api
     runtime: docker
     dockerfilePath: ./backend/Dockerfile
     dockerContext: ./backend
-    plan: starter
+    plan: free
     healthCheckPath: /api/v1/health
     numInstances: 1
-    disk:
-      name: ethioxplore-data
-      mountPath: /data
-      sizeGB: 1
+    # Uncomment to persist real data — requires a paid plan and a payment method on Render:
+    # disk:
+    #   name: ethioxplore-data
+    #   mountPath: /data
+    #   sizeGB: 1
     envVars:
       - key: NODE_ENV
         value: production

@@ -1,0 +1,69 @@
+# Fly.io deploy config for the API.
+#
+# Unlike Render's free plan, Fly gives every app a small persistent volume at no cost within its
+# free monthly allowance — real data (accounts, hotels, bookings) survives restarts and
+# redeploys. Fly does require a card on file to verify you're not a bot, but an app this size
+# stays within the free allowance, so it should not actually charge anything.
+#
+# Setup (one time):
+#   cd backend
+#   fly launch --dockerfile Dockerfile --no-deploy --copy-config --name ethioxplore-api
+#   fly volumes create ethioxplore_data --size 1 --app ethioxplore-api
+#   fly secrets set --app ethioxplore-api \
+#     AUTH_JWT_SECRET=$(openssl rand -hex 32) \
+#     SUPER_ADMIN_EMAIL=you@example.com SUPER_ADMIN_PASSWORD='StrongPass123' \
+#     DEMO_HOTEL_ADMIN_EMAIL=hotels@example.com DEMO_HOTEL_ADMIN_PASSWORD='HotelAdmin123'
+#   fly deploy --app ethioxplore-api
+#
+# Then: curl https://ethioxplore-api.fly.dev/api/v1/health
+
+app = "ethioxplore-api"
+primary_region = "fra"
+
+[build]
+  dockerfile = "backend/Dockerfile"
+
+[env]
+  NODE_ENV = "production"
+  PORT = "3000"
+  AUTH_DATA_FILE = "/data/users.json"
+  TRIP_DATA_FILE = "/data/trips.json"
+  HOTEL_DATA_FILE = "/data/hotels.json"
+  BOOKING_DATA_FILE = "/data/bookings.json"
+  EVENT_DATA_FILE = "/data/events.json"
+  SEED_DEMO_HOTELS = "true"
+  # DEMO_HOTEL_ADMIN_* are not set here on purpose — the app already defaults to
+  # hotels@ethioxplore.local / HotelAdmin123 when unset. Override with `fly secrets set`
+  # (shown above) rather than committing a real value to this file.
+
+[mounts]
+  source = "ethioxplore_data"
+  destination = "/data"
+
+[[services]]
+  internal_port = 3000
+  protocol = "tcp"
+  # A single machine: the JSON store and the write lock that stops double-booking both live in
+  # the process, so more than one running instance would mean two separate datasets.
+  auto_stop_machines = false
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [[services.ports]]
+    port = 80
+    handlers = ["http"]
+    force_https = true
+
+  [[services.ports]]
+    port = 443
+    handlers = ["tls", "http"]
+
+  [[services.http_checks]]
+    path = "/api/v1/health"
+    interval = "30s"
+    timeout = "5s"
+    grace_period = "10s"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "256mb"

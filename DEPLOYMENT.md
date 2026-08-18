@@ -12,15 +12,28 @@ baked in. Do them in that order — the app cannot be built correctly until the 
 | Requirement | Why |
 | --- | --- |
 | Node 20 (or the Docker image here) | The build targets Node 18+ |
-| A persistent disk | Users, trips, hotels, bookings and events are JSON files under `/data`. On a platform with an ephemeral filesystem every redeploy wipes them. |
+| A persistent disk (only if you want data to survive restarts) | Users, trips, hotels, bookings and events are JSON files under `/data`. Without a disk, every restart/redeploy wipes them — see the free-tier note below. |
 | One instance only | The file store and the lock that prevents double-booking live in the process. Two instances means two datasets. |
 | HTTPS | Android blocks plain HTTP by default, so the app cannot talk to an `http://` API without an extra opt-in. |
 
-### Option A — Render (blueprint included)
+### Which free option to pick
+
+| | Render Free | Fly.io Free allowance | Render Starter |
+| --- | --- | --- | --- |
+| Cost | $0, no card | $0 within the free allowance, **card required for verification** | ~$7/month |
+| Data survives a restart? | **No** — resets every time the service sleeps and wakes, or redeploys | **Yes** — real persistent volume | **Yes** — persistent disk |
+| Sleeps when idle? | Yes, after ~15 min (then ~30–60s cold start on the next request) | No | No |
+| Demo hotels/events reappear after a reset? | Yes, automatically (seeding reruns whenever the store is empty) | N/A — nothing resets | N/A |
+| Good for | A shareable demo link where losing test signups doesn't matter | A backend real users can actually use | Same as Fly, if you'd rather stay on Render |
+
+Both configs are already in the repo — [`backend/render.yaml`](backend/render.yaml) and
+[`fly.toml`](fly.toml) at the repo root — so either is a few commands away.
+
+### Option A — Render, free (no card, data resets on restart)
 
 1. Push this branch to GitHub.
-2. Render dashboard → **New → Blueprint** → pick the repo. It reads [`backend/render.yaml`](backend/render.yaml):
-   Docker service, health check on `/api/v1/health`, a 1 GB disk mounted at `/data`, one instance.
+2. Render dashboard → **New → Blueprint** → pick the repo. It reads `backend/render.yaml`:
+   Docker service on the Free plan, health check on `/api/v1/health`, one instance, **no disk**.
 3. Fill the secrets it asks for: `SUPER_ADMIN_EMAIL`, `SUPER_ADMIN_PASSWORD`,
    `DEMO_HOTEL_ADMIN_EMAIL`, `DEMO_HOTEL_ADMIN_PASSWORD`. `AUTH_JWT_SECRET` is generated for you.
 4. Deploy. You get `https://<name>.onrender.com`.
@@ -30,23 +43,48 @@ curl https://<name>.onrender.com/api/v1/health     # {"status":"ok",...}
 curl https://<name>.onrender.com/api/v1/hotels     # the seeded demo hotels
 ```
 
-> Render's free tier sleeps after inactivity — the first request after a nap takes ~30s. For a
-> live demo, use the paid Starter plan or hit the URL a minute before you present.
+Render tried to charge you here before because `render.yaml` used to request a paid disk —
+Render will not attach a persistent disk to a Free service under any circumstances, paid or not,
+without prompting for a card. It's fixed now: the Free plan has no disk block at all, so no
+payment method is needed. The tradeoff is real, though — **any account, hotel, or booking a
+visitor creates is gone the next time the service sleeps and wakes** (idle ~15 min triggers
+this) or you redeploy. The demo hotels/events always come back because seeding reruns whenever
+the store is empty; nothing else does. If you outgrow that, uncomment the `disk:` block in
+`render.yaml` and switch `plan: free` to `plan: starter` — that's option C below in disguise.
 
-### Option B — Fly.io
+### Option B — Fly.io, free allowance (real persistence, card required)
+
+Fly's free monthly allowance includes a small persistent volume, so unlike Render's free plan,
+real data actually survives. Fly does require a card on file to verify you're not a bot; an app
+this size should stay within the free allowance and not be charged.
 
 ```bash
+fly auth login              # one-time, free account
 cd backend
-fly launch --dockerfile Dockerfile --no-deploy
-fly volumes create ethioxplore_data --size 1
-# in fly.toml:  [mounts]  source = "ethioxplore_data"  destination = "/data"
-fly secrets set AUTH_JWT_SECRET=$(openssl rand -hex 32) \
+fly launch --dockerfile Dockerfile --no-deploy --copy-config --name ethioxplore-api
+fly volumes create ethioxplore_data --size 1 --app ethioxplore-api
+fly secrets set --app ethioxplore-api \
+  AUTH_JWT_SECRET=$(openssl rand -hex 32) \
   SUPER_ADMIN_EMAIL=you@example.com SUPER_ADMIN_PASSWORD='StrongPass123' \
   DEMO_HOTEL_ADMIN_EMAIL=hotels@example.com DEMO_HOTEL_ADMIN_PASSWORD='HotelAdmin123'
-fly deploy
+fly deploy --app ethioxplore-api
 ```
 
-### Option C — Any VPS with Docker
+`fly launch --copy-config` picks up the `fly.toml` already in this repo (build target, the
+`/data` mount, the health check) instead of generating a new one — say no if it asks to
+overwrite it. Full details and every setting are commented in `fly.toml` itself.
+
+```bash
+curl https://ethioxplore-api.fly.dev/api/v1/health
+```
+
+### Option C — Render Starter, or any Docker host, with real persistence ($ required)
+
+Same `render.yaml`, minus the free-plan tradeoff: uncomment the `disk:` block near the top and
+change `plan: free` to `plan: starter` (~$7/month), then deploy as in Option A. No sleep, no
+cold starts, no data loss on restart.
+
+### Option D — Any VPS with Docker
 
 ```bash
 docker build -t ethioxplore-api ./backend
@@ -66,7 +104,7 @@ api.yourdomain.com {
 }
 ```
 
-### Option D — Just for a demo today
+### Option E — Just for a demo today
 
 Run it locally and tunnel it:
 
